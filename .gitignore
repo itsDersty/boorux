@@ -8,3 +8,6 @@ wheels/
 
 # Virtual environments
 .venv
+
+# Some dev files
+.temp/

@@ -1,0 +1,45 @@
+from typing import ClassVar
+
+from httpx import AsyncClient
+
+from picture_api.clients.base import BaseBooruClient
+from picture_api.core.enums import Rating
+from picture_api.core.models import Post, Query
+
+
+class SafebooruClient(BaseBooruClient):
+    """Safebooru.org client."""
+
+    rating_names: ClassVar = {
+        Rating.GENERAL: "general",
+        Rating.SENSITIVE: "safe",
+        Rating.QUESTIONABLE: "questionable",
+        Rating.EXPLICIT: "explicit",
+    }
+
+    def __init__(self, httpx_client: AsyncClient):
+        super().__init__(base_url="https://safebooru.org", httpx_client=httpx_client)
+
+    async def list_posts(self, query: Query) -> list[Post]:
+        tags = query.tags.copy()
+        if query.rating:
+            tags.append(f"rating:{self.rating_names[query.rating]}")
+
+        params = {
+            "page": "dapi",
+            "s": "post",
+            "q": "index",
+            "json": 1,
+            "tags": " ".join(tags),
+            "limit": query.limit,
+            "pid": query.page - 1,
+        }
+
+        response = await self.httpx_client.get(
+            f"{self.base_url}/index.php",
+            params=params,
+        )
+        response.raise_for_status()
+        body = response.json()
+
+        return [Post.model_validate(item) for item in body]
