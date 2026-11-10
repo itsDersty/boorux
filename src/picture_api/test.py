@@ -7,7 +7,7 @@ from httpx import AsyncClient
 
 from picture_api.clients import SafebooruClient
 from picture_api.core.enums import Rating
-from picture_api.core.models import CommentQuery, PostQuery
+from picture_api.core.models import CommentQuery, PostQuery, TagQuery
 
 download_path = Path.cwd() / ".temp" / "test_imgs_001"
 
@@ -50,12 +50,23 @@ async def comments():
             print(f"{comment.body} - id{comment.id} - by {comment.creator}")
 
 
+async def tags():
+    async with AsyncClient() as httpx_client:
+        safebooru = SafebooruClient(httpx_client)
+        tags = await safebooru.tag_list(TagQuery(limit=5))
+
+        for i, tag in enumerate(tags):
+            print(f"{tag.name} - id{tag.id} - count {tag.count}")
+
+
 async def main():
-    match int(input("type a number (1=posts; 2=comments): ")):
+    match int(input("type a number (1=posts; 2=comments; 3=tags): ")):
         case 1:
             await posts()
         case 2:
             await comments()
+        case 3:
+            await tags()
 
 
 if __name__ == "__main__":

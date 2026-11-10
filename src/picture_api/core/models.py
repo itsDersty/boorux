@@ -68,3 +68,16 @@ class Comment(BaseModel):
     body: str
     creator: str
     creator_id: int
+
+
+class TagQuery(BaseModel):
+    id: int | None = None
+    limit: int | None = None
+
+
+class Tag(BaseModel):
+    type: int  # TODO: use enum for this
+    count: int
+    name: str
+    ambiguous: bool = False
+    id: int

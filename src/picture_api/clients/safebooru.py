@@ -5,7 +5,14 @@ from httpx import AsyncClient
 
 from picture_api.clients.base import BaseBooruClient
 from picture_api.core.enums import Rating
-from picture_api.core.models import Comment, CommentQuery, Post, PostQuery
+from picture_api.core.models import (
+    Comment,
+    CommentQuery,
+    Post,
+    PostQuery,
+    Tag,
+    TagQuery,
+)
 
 
 class SafebooruClient(BaseBooruClient):
@@ -64,3 +71,21 @@ class SafebooruClient(BaseBooruClient):
             Comment.model_validate(comment.attrib)
             for comment in body.findall("comment")
         ]
+
+    async def tag_list(self, query: TagQuery) -> list[Tag]:
+        params = {
+            "page": "dapi",
+            "s": "tag",
+            "q": "index",
+            "id": query.id,
+            "limit": query.limit,
+        }
+
+        response = await self.httpx_client.get(
+            f"{self.base_url}/index.php",
+            params=params,
+        )
+        response.raise_for_status()
+        body = ET.fromstring(response.content)
+
+        return [Tag.model_validate(tag.attrib) for tag in body.findall("tag")]
