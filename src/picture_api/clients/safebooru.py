@@ -1,10 +1,11 @@
+import xml.etree.ElementTree as ET
 from typing import ClassVar
 
 from httpx import AsyncClient
 
 from picture_api.clients.base import BaseBooruClient
 from picture_api.core.enums import Rating
-from picture_api.core.models import Post, Query
+from picture_api.core.models import Comment, CommentQuery, Post, PostQuery
 
 
 class SafebooruClient(BaseBooruClient):
@@ -20,7 +21,7 @@ class SafebooruClient(BaseBooruClient):
     def __init__(self, httpx_client: AsyncClient):
         super().__init__(base_url="https://safebooru.org", httpx_client=httpx_client)
 
-    async def list_posts(self, query: Query) -> list[Post]:
+    async def list_posts(self, query: PostQuery) -> list[Post]:
         tags = query.tags.copy()
         if query.rating:
             tags.append(f"rating:{self.rating_names[query.rating]}")
@@ -43,3 +44,23 @@ class SafebooruClient(BaseBooruClient):
         body = response.json()
 
         return [Post.model_validate(item) for item in body]
+
+    async def list_comments(self, query: CommentQuery) -> list[Comment]:
+        params = {
+            "page": "dapi",
+            "s": "comment",
+            "q": "index",
+            "post_id": query.post_id,
+        }
+
+        response = await self.httpx_client.get(
+            f"{self.base_url}/index.php",
+            params=params,
+        )
+        response.raise_for_status()
+        body = ET.fromstring(response.content)
+
+        return [
+            Comment.model_validate(comment.attrib)
+            for comment in body.findall("comment")
+        ]

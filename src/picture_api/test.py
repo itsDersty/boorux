@@ -7,7 +7,7 @@ from httpx import AsyncClient
 
 from picture_api.clients import SafebooruClient
 from picture_api.core.enums import Rating
-from picture_api.core.models import Query
+from picture_api.core.models import CommentQuery, PostQuery
 
 download_path = Path.cwd() / ".temp" / "test_imgs_001"
 
@@ -23,13 +23,13 @@ async def download(client: AsyncClient, url: str, name: str):
     file.write_bytes(response.content)
 
 
-async def main():
+async def posts():
     download_path.mkdir(parents=True, exist_ok=True)
 
     async with AsyncClient() as httpx_client:
         safebooru = SafebooruClient(httpx_client)
         posts = await safebooru.list_posts(
-            Query(
+            PostQuery(
                 limit=5, tags=["hakurei_reimu", "solo", "blush"], rating=Rating.GENERAL
             )
         )
@@ -39,6 +39,23 @@ async def main():
             name = f"{post.id} ({tags})"
             print(f"Post #{i} - ({tags}) {post.file_url} ")
             await download(httpx_client, post.file_url, name)
+
+
+async def comments():
+    async with AsyncClient() as httpx_client:
+        safebooru = SafebooruClient(httpx_client)
+        comments = await safebooru.list_comments(CommentQuery(post_id=1))
+
+        for i, comment in enumerate(comments):
+            print(f"{comment.body} - id{comment.id} - by {comment.creator}")
+
+
+async def main():
+    match int(input("type a number (1=posts; 2=comments): ")):
+        case 1:
+            await posts()
+        case 2:
+            await comments()
 
 
 if __name__ == "__main__":

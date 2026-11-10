@@ -2,7 +2,7 @@ from abc import ABC, abstractmethod
 
 from httpx import AsyncClient
 
-from picture_api.core.models import Post, Query
+from picture_api.core.models import Comment, CommentQuery, Post, PostQuery
 
 
 class BaseBooruClient(ABC):
@@ -13,4 +13,7 @@ class BaseBooruClient(ABC):
     """List posts."""
 
     @abstractmethod
-    async def list_posts(self, query: Query) -> list[Post]: ...
+    async def list_posts(self, query: PostQuery) -> list[Post]: ...
+
+    @abstractmethod
+    async def list_comments(self, query: CommentQuery) -> list[Comment]: ...

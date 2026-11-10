@@ -5,7 +5,7 @@ from pydantic import AliasChoices, BaseModel, Field, field_validator
 from picture_api.core.enums import Rating
 
 
-class Query(BaseModel):
+class PostQuery(BaseModel):
     tags: list[str] = Field(..., default_factory=list)
     limit: int | None = None
     rating: Rating | None = None
@@ -56,3 +56,15 @@ class Post(BaseModel):
                 return Rating.EXPLICIT
             case _:
                 return Rating.GENERAL
+
+
+class CommentQuery(BaseModel):
+    post_id: int | None = None
+
+
+class Comment(BaseModel):
+    id: int
+    post_id: int
+    body: str
+    creator: str
+    creator_id: int
