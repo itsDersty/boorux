@@ -6,7 +6,7 @@ from picture_api.core.enums import Rating
 
 
 class PostQuery(BaseModel):
-    tags: list[str] = Field(..., default_factory=list)
+    tags: list[str] = Field(default_factory=list)
     limit: int | None = None
     rating: Rating | None = None
     page: int = 1

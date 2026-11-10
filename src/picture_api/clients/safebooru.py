@@ -21,7 +21,7 @@ class SafebooruClient(BaseBooruClient):
     def __init__(self, httpx_client: AsyncClient):
         super().__init__(base_url="https://safebooru.org", httpx_client=httpx_client)
 
-    async def list_posts(self, query: PostQuery) -> list[Post]:
+    async def post_list(self, query: PostQuery) -> list[Post]:
         tags = query.tags.copy()
         if query.rating:
             tags.append(f"rating:{self.rating_names[query.rating]}")
@@ -45,7 +45,7 @@ class SafebooruClient(BaseBooruClient):
 
         return [Post.model_validate(item) for item in body]
 
-    async def list_comments(self, query: CommentQuery) -> list[Comment]:
+    async def comment_list(self, query: CommentQuery) -> list[Comment]:
         params = {
             "page": "dapi",
             "s": "comment",

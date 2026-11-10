@@ -28,7 +28,7 @@ async def posts():
 
     async with AsyncClient() as httpx_client:
         safebooru = SafebooruClient(httpx_client)
-        posts = await safebooru.list_posts(
+        posts = await safebooru.post_list(
             PostQuery(
                 limit=5, tags=["hakurei_reimu", "solo", "blush"], rating=Rating.GENERAL
             )
@@ -44,7 +44,7 @@ async def posts():
 async def comments():
     async with AsyncClient() as httpx_client:
         safebooru = SafebooruClient(httpx_client)
-        comments = await safebooru.list_comments(CommentQuery(post_id=1))
+        comments = await safebooru.comment_list(CommentQuery(post_id=1))
 
         for i, comment in enumerate(comments):
             print(f"{comment.body} - id{comment.id} - by {comment.creator}")
