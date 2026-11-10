@@ -48,6 +48,8 @@ class SafebooruClient(BaseBooruClient):
             params=params,
         )
         response.raise_for_status()
+        if len(response.text) == 0:
+            return []
         body = response.json()
 
         return [Post.model_validate(item) for item in body]
