@@ -25,7 +25,7 @@ class SafebooruClient(BaseBooruClient):
         Rating.EXPLICIT: "explicit",
     }
 
-    def __init__(self, httpx_client: AsyncClient):
+    def __init__(self, *, httpx_client: AsyncClient):
         super().__init__(base_url="https://safebooru.org", httpx_client=httpx_client)
 
     async def post_list(self, query: PostQuery) -> list[Post]:

@@ -13,7 +13,7 @@ from picture_api.core.models import (
 
 
 class BaseBooruClient(ABC):
-    def __init__(self, base_url: str, httpx_client: AsyncClient) -> None:
+    def __init__(self, *, base_url: str, httpx_client: AsyncClient) -> None:
         self.base_url = base_url
         self.httpx_client = httpx_client
 
