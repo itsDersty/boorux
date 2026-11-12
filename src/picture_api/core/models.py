@@ -46,9 +46,10 @@ class Post(BaseModel):
             return Rating.GENERAL
 
         match raw_rating.lower():
-            case "g" | "general":
+            # TODO: should i put s/safe in GENERAL or SENSITIVE?
+            case "g" | "general" | "s" | "safe":
                 return Rating.GENERAL
-            case "s" | "safe" | "sensitive":
+            case "sensitive":
                 return Rating.SENSITIVE
             case "q" | "questionable":
                 return Rating.QUESTIONABLE
@@ -81,3 +82,23 @@ class Tag(BaseModel):
     name: str
     ambiguous: bool = False
     id: int
+
+
+class PoolQuery(BaseModel):
+    query: str | None = None
+    page: int = 1
+
+
+class PoolDetailQuery(BaseModel):
+    id: int
+    page: int = 1
+
+
+class Pool(BaseModel):
+    id: int
+    name: str
+    description: str
+
+
+class PoolDetail(Pool):
+    posts: list[Post] = Field(default_factory=list)

@@ -1,5 +1,4 @@
 from typing import ClassVar
-from xml.etree import ElementTree as ET
 
 from httpx import AsyncClient
 
@@ -8,6 +7,10 @@ from picture_api.core.enums import Rating
 from picture_api.core.models import (
     Comment,
     CommentQuery,
+    Pool,
+    PoolDetail,
+    PoolDetailQuery,
+    PoolQuery,
     Post,
     PostQuery,
     Tag,
@@ -16,7 +19,7 @@ from picture_api.core.models import (
 
 
 class KonachanClient(BaseBooruClient):
-    """Konachan.net client."""
+    """Konachan client."""
 
     rating_names: ClassVar = {
         Rating.GENERAL: "safe",
@@ -41,28 +44,25 @@ class KonachanClient(BaseBooruClient):
             "page": query.page,
         }
         response = await self.httpx_client.get(
-            f"{self.base_url}/post.xml",
+            f"{self.base_url}/post.json",
             params=params,
         )
         response.raise_for_status()
-        body = ET.fromstring(response.content)
+        body = response.json()
 
-        return [Post.model_validate(post.attrib) for post in body.findall("post")]
+        return [Post.model_validate(post) for post in body]
 
     async def comment_list(self, query: CommentQuery) -> list[Comment]:
         params = {"post_id": query.post_id}
 
         response = await self.httpx_client.get(
-            f"{self.base_url}/comment.xml",
+            f"{self.base_url}/comment.json",
             params=params,
         )
         response.raise_for_status()
-        body = ET.fromstring(response.content)
+        body = response.json()
 
-        return [
-            Comment.model_validate(comment.attrib)
-            for comment in body.findall("comment")
-        ]
+        return [Comment.model_validate(comment) for comment in body]
 
     async def tag_list(self, query: TagQuery) -> list[Tag]:
         params = {
@@ -72,10 +72,40 @@ class KonachanClient(BaseBooruClient):
         }
 
         response = await self.httpx_client.get(
-            f"{self.base_url}/tag.xml",
+            f"{self.base_url}/tag.json",
             params=params,
         )
         response.raise_for_status()
-        body = ET.fromstring(response.content)
+        body = response.json()
 
-        return [Tag.model_validate(tag.attrib) for tag in body.findall("tag")]
+        return [Tag.model_validate(tag) for tag in body]
+
+    async def pool_list(self, query: PoolQuery) -> list[Pool]:
+        params = {
+            "query": query.query,
+            "page": query.page,
+        }
+
+        response = await self.httpx_client.get(
+            f"{self.base_url}/pool.json",
+            params=params,
+        )
+        response.raise_for_status()
+        body = response.json()
+
+        return [Pool.model_validate(pool) for pool in body]
+
+    async def pool_get(self, query: PoolDetailQuery) -> PoolDetail:
+        params = {
+            "id": query.id,
+            "page": query.page,
+        }
+
+        response = await self.httpx_client.get(
+            f"{self.base_url}/pool/show.json",
+            params=params,
+        )
+        response.raise_for_status()
+        body = response.json()
+
+        return PoolDetail.model_validate(body)
