@@ -5,14 +5,6 @@ from pydantic import AliasChoices, BaseModel, Field, field_validator
 from picture_api.core.enums import Rating
 
 
-class PostQuery(BaseModel):
-    tags: list[str] = Field(default_factory=list)
-    limit: int | None = None
-    rating: Rating | None = None
-    page: int = 1
-    # Sort, etc.
-
-
 class Post(BaseModel):
     id: int
     file_url: str
@@ -59,10 +51,6 @@ class Post(BaseModel):
                 return Rating.GENERAL
 
 
-class CommentQuery(BaseModel):
-    post_id: int | None = None
-
-
 class Comment(BaseModel):
     id: int
     post_id: int
@@ -71,27 +59,12 @@ class Comment(BaseModel):
     creator_id: int
 
 
-class TagQuery(BaseModel):
-    id: int | None = None
-    limit: int | None = None
-
-
 class Tag(BaseModel):
     type: int  # TODO: use enum for this
     count: int
     name: str
     ambiguous: bool = False
     id: int
-
-
-class PoolQuery(BaseModel):
-    query: str | None = None
-    page: int = 1
-
-
-class PoolDetailQuery(BaseModel):
-    id: int
-    page: int = 1
 
 
 class Pool(BaseModel):

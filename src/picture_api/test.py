@@ -7,13 +7,6 @@ from httpx import AsyncClient
 
 from picture_api.clients import KonachanClient
 from picture_api.core.enums import Rating
-from picture_api.core.models import (
-    CommentQuery,
-    PoolDetailQuery,
-    PoolQuery,
-    PostQuery,
-    TagQuery,
-)
 
 download_path = Path.cwd() / ".temp" / "test_imgs_003"
 
@@ -35,7 +28,7 @@ async def posts():
     async with AsyncClient() as httpx_client:
         konachan = KonachanClient(httpx_client=httpx_client)
         posts = await konachan.post_list(
-            PostQuery(limit=5, tags=["hakurei_reimu"], rating=Rating.GENERAL)
+            limit=5, tags=["hakurei_reimu"], rating=Rating.GENERAL
         )
 
         for i, post in enumerate(posts):
@@ -48,7 +41,7 @@ async def posts():
 async def comments():
     async with AsyncClient() as httpx_client:
         konachan = KonachanClient(httpx_client=httpx_client)
-        comments = await konachan.comment_list(CommentQuery(post_id=1))
+        comments = await konachan.comment_list(post_id=1)
 
         for i, comment in enumerate(comments):
             print(f"{comment.body} - id{comment.id} - by {comment.creator}")
@@ -57,7 +50,7 @@ async def comments():
 async def tags():
     async with AsyncClient() as httpx_client:
         konachan = KonachanClient(httpx_client=httpx_client)
-        tags = await konachan.tag_list(TagQuery(limit=5))
+        tags = await konachan.tag_list(limit=5)
 
         for i, tag in enumerate(tags):
             print(f"{tag.name} - id{tag.id} - count {tag.count}")
@@ -66,7 +59,7 @@ async def tags():
 async def pools():
     async with AsyncClient() as httpx_client:
         konachan = KonachanClient(httpx_client=httpx_client)
-        pools = await konachan.pool_list(PoolQuery())
+        pools = await konachan.pool_list()
 
         for i, pool in enumerate(pools):
             print(f"{pool.name} - id{pool.id} - {pool.description[:64]}")
@@ -75,9 +68,8 @@ async def pools():
 async def single_pool():
     async with AsyncClient() as httpx_client:
         konachan = KonachanClient(httpx_client=httpx_client)
-        pool = await konachan.pool_get(
-            PoolDetailQuery(id=556)
-        )  # it's the last pool that i got from list api, so don't mind it
+        pool = await konachan.pool_get(id=556)
+        # it's the last pool that i got from list api, so don't mind it
         print(pool)
 
 

@@ -1,5 +1,5 @@
 import xml.etree.ElementTree as ET
-from typing import ClassVar
+from typing import ClassVar, Unpack
 
 from httpx import AsyncClient
 
@@ -7,10 +7,12 @@ from picture_api.clients.base import BaseBooruClient
 from picture_api.core.enums import Rating
 from picture_api.core.models import (
     Comment,
-    CommentQuery,
     Post,
-    PostQuery,
     Tag,
+)
+from picture_api.core.queries import (
+    CommentQuery,
+    PostQuery,
     TagQuery,
 )
 
@@ -28,10 +30,10 @@ class SafebooruClient(BaseBooruClient):
     def __init__(self, *, httpx_client: AsyncClient):
         super().__init__(base_url="https://safebooru.org", httpx_client=httpx_client)
 
-    async def post_list(self, query: PostQuery) -> list[Post]:
-        tags = query.tags.copy()
-        if query.rating:
-            tags.append(f"rating:{self.rating_names[query.rating]}")
+    async def post_list(self, **query: Unpack[PostQuery]) -> list[Post]:
+        tags = query["tags"].copy()
+        if rating := query.get("rating"):
+            tags.append(f"rating:{self.rating_names[rating]}")
 
         params = {
             "page": "dapi",
@@ -39,8 +41,8 @@ class SafebooruClient(BaseBooruClient):
             "q": "index",
             "json": 1,
             "tags": " ".join(tags),
-            "limit": query.limit,
-            "pid": query.page - 1,
+            "limit": query.get("limit"),
+            "pid": query.get("page", 1) - 1,
         }
 
         response = await self.httpx_client.get(
@@ -54,12 +56,12 @@ class SafebooruClient(BaseBooruClient):
 
         return [Post.model_validate(item) for item in body]
 
-    async def comment_list(self, query: CommentQuery) -> list[Comment]:
+    async def comment_list(self, **query: Unpack[CommentQuery]) -> list[Comment]:
         params = {
             "page": "dapi",
             "s": "comment",
             "q": "index",
-            "post_id": query.post_id,
+            "post_id": query.get("post_id"),
         }
 
         response = await self.httpx_client.get(
@@ -74,13 +76,13 @@ class SafebooruClient(BaseBooruClient):
             for comment in body.findall("comment")
         ]
 
-    async def tag_list(self, query: TagQuery) -> list[Tag]:
+    async def tag_list(self, **query: Unpack[TagQuery]) -> list[Tag]:
         params = {
             "page": "dapi",
             "s": "tag",
             "q": "index",
-            "id": query.id,
-            "limit": query.limit,
+            "id": query.get("id"),
+            "limit": query.get("limit"),
         }
 
         response = await self.httpx_client.get(

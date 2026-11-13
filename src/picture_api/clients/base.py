@@ -1,13 +1,16 @@
 from abc import ABC, abstractmethod
+from typing import Unpack
 
 from httpx import AsyncClient
 
 from picture_api.core.models import (
     Comment,
-    CommentQuery,
     Post,
-    PostQuery,
     Tag,
+)
+from picture_api.core.queries import (
+    CommentQuery,
+    PostQuery,
     TagQuery,
 )
 
@@ -18,10 +21,10 @@ class BaseBooruClient(ABC):
         self.httpx_client = httpx_client
 
     @abstractmethod
-    async def post_list(self, query: PostQuery) -> list[Post]: ...
+    async def post_list(self, **query: Unpack[PostQuery]) -> list[Post]: ...
 
     @abstractmethod
-    async def comment_list(self, query: CommentQuery) -> list[Comment]: ...
+    async def comment_list(self, **query: Unpack[CommentQuery]) -> list[Comment]: ...
 
     @abstractmethod
-    async def tag_list(self, query: TagQuery) -> list[Tag]: ...
+    async def tag_list(self, **query: Unpack[TagQuery]) -> list[Tag]: ...
