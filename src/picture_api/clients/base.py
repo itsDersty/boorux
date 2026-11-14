@@ -5,7 +5,7 @@ from typing import ClassVar, Self, Unpack
 from httpx import AsyncClient
 
 from picture_api.core.enums import Rating
-from picture_api.core.models import (
+from picture_api.core.models.base import (
     Comment,
     Post,
     Tag,

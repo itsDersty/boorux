@@ -1,19 +1,37 @@
-from typing import Any
+from typing import Annotated, Any
 
-from pydantic import AliasChoices, BaseModel, Field, field_validator
+from pydantic import AliasChoices, BaseModel, BeforeValidator, Field, field_validator
 
 from picture_api.core.enums import Rating
 
 
+def _split_tags(raw_tags: Any) -> list[str]:
+    if isinstance(raw_tags, list):
+        return [str(tag) for tag in raw_tags]
+    if isinstance(raw_tags, str):
+        return raw_tags.strip().split()
+    return []
+
+
+TagList = Annotated[list[str], BeforeValidator(_split_tags)]
+
+
 class Post(BaseModel):
     id: int
-    file_url: str
-    preview_url: str | None
+    file_url: str | None = None
+    preview_url: str | None = Field(
+        default=None, validation_alias=AliasChoices("preview_url", "preview_file_url")
+    )
     score: int = 0
     height: int = Field(validation_alias=AliasChoices("height", "image_height"))
     width: int = Field(validation_alias=AliasChoices("width", "image_width"))
     rating: Rating
-    tags: list[str]
+    tags: TagList = Field(
+        validation_alias=AliasChoices("tags", "tag_string"), default_factory=list
+    )
+    hash: str | None = Field(default=None, validation_alias=AliasChoices("hash", "md5"))
+    source: str | None = None
+    parent_id: int | None = None
 
     @field_validator("score", mode="before")
     @classmethod
@@ -21,15 +39,6 @@ class Post(BaseModel):
         if raw_score is None:
             return 0
         return raw_score
-
-    @field_validator("tags", mode="before")
-    @classmethod
-    def _validate_tags(cls, raw_tags: Any) -> list[str]:
-        if isinstance(raw_tags, list):
-            return [str(tag) for tag in raw_tags]
-        if isinstance(raw_tags, str):
-            return raw_tags.strip().split()
-        return []
 
     @field_validator("rating", mode="before")
     @classmethod

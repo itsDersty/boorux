@@ -2,7 +2,7 @@ from typing import ClassVar, Unpack
 
 from picture_api.clients.base import BaseBooruClient
 from picture_api.core.enums import Rating
-from picture_api.core.models import Comment, Pool, PoolDetail, Post, Tag
+from picture_api.core.models.base import Comment, Pool, PoolDetail, Post, Tag
 from picture_api.core.queries import (
     CommentQuery,
     PoolDetailQuery,
