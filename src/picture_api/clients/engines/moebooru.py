@@ -1,16 +1,8 @@
 from typing import ClassVar, Unpack
 
-from httpx import AsyncClient
-
-from picture_api.clients.base import BaseMoebooruClient
+from picture_api.clients.base import BaseBooruClient
 from picture_api.core.enums import Rating
-from picture_api.core.models import (
-    Comment,
-    Pool,
-    PoolDetail,
-    Post,
-    Tag,
-)
+from picture_api.core.models import Comment, Pool, PoolDetail, Post, Tag
 from picture_api.core.queries import (
     CommentQuery,
     PoolDetailQuery,
@@ -20,19 +12,13 @@ from picture_api.core.queries import (
 )
 
 
-class KonachanClient(BaseMoebooruClient):
-    """Konachan client."""
-
+class BaseMoebooruClient(BaseBooruClient):
     rating_names: ClassVar = {
         Rating.GENERAL: "safe",
         Rating.SENSITIVE: "safe",
         Rating.QUESTIONABLE: "questionable",
         Rating.EXPLICIT: "explicit",
     }
-
-    def __init__(self, *, httpx_client: AsyncClient):
-        super().__init__(base_url="https://konachan.com", httpx_client=httpx_client)
-        # TODO: .com domain is primary now, i guess that will be better? rating:safe could be applied anyway so why not
 
     async def post_list(self, **query: Unpack[PostQuery]) -> list[Post]:
         tags = query["tags"].copy()  # TODO: make tags not required parameter
