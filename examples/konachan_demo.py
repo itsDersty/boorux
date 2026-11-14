@@ -5,7 +5,7 @@ from pathlib import Path
 
 from httpx import AsyncClient
 
-from picture_api.clients import Konachan
+from picture_api import Konachan
 
 download_path = Path.cwd() / ".temp" / "test_imgs_004"
 
@@ -23,11 +23,11 @@ async def _download(client: AsyncClient, url: str, name: str):
     file.write_bytes(response.content)
 
 
-async def posts(konachan: Konachan, httpx_client: AsyncClient):
+async def posts(konachan: Konachan):
     """Download some posts to download_path."""
     download_path.mkdir(parents=True, exist_ok=True)
 
-    konachan.base_url = "https://konachan.net"  # TODO: i had cloudflare issue when using .com domain. this library should somehow process cloudflare verification - raising an error or even avoid it if allowed?
+    konachan.base_url = "https://konachan.net"  # TODO: i had cloudflare issue with konachan. this library should somehow process cloudflare verification - raising an error or even avoid it if allowed?
     posts = await konachan.post_list(limit=10, tags=["hakurei_reimu"])
     # reimu pics, why not?
 
@@ -35,7 +35,7 @@ async def posts(konachan: Konachan, httpx_client: AsyncClient):
         tags = ", ".join(post.tags[:3])
         name = f"{post.id} ({tags})"
         print(f"Post #{i} - ({tags}) {post.file_url} ")
-        await _download(httpx_client, post.file_url, name)
+        await _download(konachan.httpx_client, post.file_url, name)
 
 
 async def comments(konachan: Konachan):
@@ -70,9 +70,7 @@ async def single_pool(konachan: Konachan):
 
 
 async def main():
-    async with AsyncClient() as httpx_client:
-        konachan = Konachan(httpx_client=httpx_client)
-
+    async with Konachan() as konachan:
         try:
             choice = int(
                 input(
@@ -96,7 +94,7 @@ To exit the script, CTRL+C or random input.
 
         match choice:
             case 1:
-                await posts(konachan, httpx_client)
+                await posts(konachan)
             case 2:
                 await comments(konachan)
             case 3:

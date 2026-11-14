@@ -1,5 +1,6 @@
 from abc import ABC, abstractmethod
-from typing import ClassVar, Unpack
+from types import TracebackType
+from typing import ClassVar, Self, Unpack
 
 from httpx import AsyncClient
 
@@ -21,7 +22,7 @@ class BaseBooruClient(ABC):
     rating_names: ClassVar[dict[Rating, str]]
 
     def __init__(
-        self, *, httpx_client: AsyncClient, base_url: str | None = None
+        self, *, httpx_client: AsyncClient | None = None, base_url: str | None = None
     ) -> None:
         resolved_url = base_url or getattr(type(self), "base_url", None)
         if not resolved_url:
@@ -29,8 +30,28 @@ class BaseBooruClient(ABC):
                 "base_url must be provided either on the class or in __init__"
             )
 
-        self.httpx_client = httpx_client
         self.base_url = resolved_url.rstrip("/")
+
+        self._owns_client = httpx_client is None
+        self.httpx_client = httpx_client or AsyncClient()
+
+    async def __aenter__(self) -> Self:
+        if self._owns_client:
+            await self.httpx_client.__aenter__()
+        return self
+
+    async def __aexit__(
+        self,
+        exc_type: type[BaseException] | None,
+        exc_val: BaseException | None,
+        exc_tb: TracebackType | None,
+    ) -> None:
+        if self._owns_client:
+            await self.httpx_client.__aexit__(exc_type, exc_val, exc_tb)
+
+    async def aclose(self) -> None:
+        if self._owns_client:
+            await self.httpx_client.aclose()
 
     def _build_tags(
         self, *, tags: list[str] | None = None, rating: Rating | None = None
