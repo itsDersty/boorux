@@ -5,11 +5,15 @@ from httpx import AsyncClient
 
 from picture_api.core.models import (
     Comment,
+    Pool,
+    PoolDetail,
     Post,
     Tag,
 )
 from picture_api.core.queries import (
     CommentQuery,
+    PoolDetailQuery,
+    PoolQuery,
     PostQuery,
     TagQuery,
 )
@@ -28,3 +32,11 @@ class BaseBooruClient(ABC):
 
     @abstractmethod
     async def tag_list(self, **query: Unpack[TagQuery]) -> list[Tag]: ...
+
+
+class BaseMoebooruClient(BaseBooruClient):
+    @abstractmethod
+    async def pool_list(self, **query: Unpack[PoolQuery]) -> list[Pool]: ...
+
+    @abstractmethod
+    async def pool_get(self, **query: Unpack[PoolDetailQuery]) -> PoolDetail: ...

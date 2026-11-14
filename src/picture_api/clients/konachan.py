@@ -2,7 +2,7 @@ from typing import ClassVar, Unpack
 
 from httpx import AsyncClient
 
-from picture_api.clients.base import BaseBooruClient
+from picture_api.clients.base import BaseMoebooruClient
 from picture_api.core.enums import Rating
 from picture_api.core.models import (
     Comment,
@@ -20,7 +20,7 @@ from picture_api.core.queries import (
 )
 
 
-class KonachanClient(BaseBooruClient):
+class KonachanClient(BaseMoebooruClient):
     """Konachan client."""
 
     rating_names: ClassVar = {
