@@ -5,7 +5,6 @@ from picture_api.clients.base import BaseBooruClient
 from picture_api.core.enums import Rating
 from picture_api.core.models.base import (
     Comment,
-    Post,
     Tag,
 )
 from picture_api.core.models.gelbooru import GelbooruPost
@@ -49,7 +48,7 @@ class BaseGelbooruClient(BaseBooruClient):
             return []
         body = response.json()
 
-        return [Post.model_validate(item) for item in body]
+        return [GelbooruPost.model_validate(item) for item in body]
 
     async def comment_list(self, **query: Unpack[CommentQuery]) -> list[Comment]:
         params = {

@@ -73,15 +73,16 @@ class Comment(BaseModel):
     id: int
     post_id: int
     body: str
-    creator: str
+    creator: str | None = None
     creator_id: int
 
 
 class Tag(BaseModel):
-    type: int  # TODO: use enum for this
-    count: int
+    type: int = Field(validation_alias=AliasChoices("type", "category"))
+    # TODO: use enum for type
+    count: int = Field(validation_alias=AliasChoices("count", "post_count"))
     name: str
-    ambiguous: bool = False
+    # ambiguous: bool = False # TODO: resolve this. safebooru had it, danbooru and other clients doesnt. Idk what this even means
     id: int
 
 

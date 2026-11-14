@@ -2,7 +2,7 @@ from typing import ClassVar, Unpack
 
 from picture_api.clients.base import BaseBooruClient
 from picture_api.core.enums import Rating
-from picture_api.core.models.base import Comment, Pool, PoolDetail, Post, Tag
+from picture_api.core.models.base import Comment, Pool, PoolDetail, Tag
 from picture_api.core.models.moebooru import MoebooruPost
 from picture_api.core.queries import (
     CommentQuery,
@@ -36,7 +36,7 @@ class BaseMoebooruClient(BaseBooruClient):
         response.raise_for_status()
         body = response.json()
 
-        return [Post.model_validate(post) for post in body]
+        return [MoebooruPost.model_validate(post) for post in body]
 
     async def comment_list(self, **query: Unpack[CommentQuery]) -> list[Comment]:
         params = {"post_id": query.get("post_id")}

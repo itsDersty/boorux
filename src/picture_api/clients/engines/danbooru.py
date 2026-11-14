@@ -2,7 +2,7 @@ from typing import ClassVar, Unpack
 
 from picture_api.clients.base import BaseBooruClient
 from picture_api.core.enums import Rating
-from picture_api.core.models.base import Comment, Post, Tag
+from picture_api.core.models.base import Comment, Tag
 from picture_api.core.models.danbooru import DanbooruPost
 from picture_api.core.queries import CommentQuery, PostQuery, TagQuery
 
@@ -32,7 +32,7 @@ class BaseDanbooruClient(BaseBooruClient):
         response.raise_for_status()
         body = response.json()
 
-        return [Post.model_validate(post) for post in body]
+        return [DanbooruPost.model_validate(post) for post in body]
 
     # TODO: add post_get()
 
@@ -49,13 +49,21 @@ class BaseDanbooruClient(BaseBooruClient):
         return [Comment.model_validate(comment) for comment in body]
 
     async def tag_list(self, **query: Unpack[TagQuery]) -> list[Tag]:
-        params = {
-            "search[id]": query.get("id"),
-            "limit": query.get("limit"),
-        }
+        if tag_id := query.get("id"):
+            params = {
+                "search[id]": tag_id,
+                "limit": query.get("limit"),
+            }
+            url = f"{self.base_url}/tags.json"
+        else:
+            params = {
+                "format": "json",
+                "limit": query.get("limit"),
+            }
+            url = f"{self.base_url}/tags"
 
         response = await self.httpx_client.get(
-            f"{self.base_url}/tags.json",
+            url,
             params=params,
         )
         response.raise_for_status()
