@@ -44,7 +44,7 @@ class BaseGelbooruClient(BaseBooruClient):
             params=params,
         )
         response.raise_for_status()
-        if len(response.text) == 0:
+        if not response.content:
             return []
         body = response.json()
 

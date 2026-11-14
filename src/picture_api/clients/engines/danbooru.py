@@ -11,7 +11,7 @@ from picture_api.core.queries import CommentQuery, PostQuery, TagQuery
 class BaseDanbooruClient(BaseBooruClient):
     rating_names: ClassVar = {
         Rating.GENERAL: "general",
-        Rating.SENSITIVE: "safe",
+        Rating.SENSITIVE: "sensitive",
         Rating.QUESTIONABLE: "questionable",
         Rating.EXPLICIT: "explicit",
     }
