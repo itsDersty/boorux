@@ -33,7 +33,13 @@ class BaseBooruClient(ABC):
         self.base_url = resolved_url.rstrip("/")
 
         self._owns_client = httpx_client is None
-        self.httpx_client = httpx_client or AsyncClient()
+        self.httpx_client = httpx_client or AsyncClient(
+            http2=True,
+            headers={
+                "User-Agent": "Mozilla/5.0 (X11; Linux x86_64; rv:160.0) Gecko/20100101 Firefox/160.0",
+            },
+            # FINALLYYYY I GOT RID OF 304s. All i needed is http2 and my browser's user-agent. idk how long it would work but let's find out
+        )
 
     async def __aenter__(self) -> Self:
         if self._owns_client:

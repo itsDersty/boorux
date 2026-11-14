@@ -7,7 +7,7 @@ from httpx import AsyncClient
 
 from picture_api import Konachan
 
-download_path = Path.cwd() / ".temp" / "test_imgs_004"
+download_path = Path.cwd() / ".temp" / "test_imgs_005"
 
 
 async def _download(client: AsyncClient, url: str, name: str):
@@ -27,7 +27,6 @@ async def posts(konachan: Konachan):
     """Download some posts to download_path."""
     download_path.mkdir(parents=True, exist_ok=True)
 
-    konachan.base_url = "https://konachan.net"  # TODO: i had cloudflare issue with konachan. this library should somehow process cloudflare verification - raising an error or even avoid it if allowed?
     posts = await konachan.post_list(limit=10, tags=["hakurei_reimu"])
     # reimu pics, why not?
 
