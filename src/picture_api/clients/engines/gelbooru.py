@@ -8,6 +8,7 @@ from picture_api.core.models.base import (
     Post,
     Tag,
 )
+from picture_api.core.models.gelbooru import GelbooruPost
 from picture_api.core.queries import (
     CommentQuery,
     PostQuery,
@@ -26,7 +27,7 @@ class BaseGelbooruClient(BaseBooruClient):
         Rating.EXPLICIT: "explicit",
     }
 
-    async def post_list(self, **query: Unpack[PostQuery]) -> list[Post]:
+    async def post_list(self, **query: Unpack[PostQuery]) -> list[GelbooruPost]:
         params = {
             "page": "dapi",
             "s": "post",

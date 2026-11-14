@@ -3,10 +3,11 @@ from typing import ClassVar, Unpack
 from picture_api.clients.base import BaseBooruClient
 from picture_api.core.enums import Rating
 from picture_api.core.models.base import Comment, Post, Tag
+from picture_api.core.models.danbooru import DanbooruPost
 from picture_api.core.queries import CommentQuery, PostQuery, TagQuery
 
 
-# TODO: this client wasn't tested, so maybe there's many mistakes
+# TODO: this client wasn't tested because of cloudflare captcha, so maybe there's many mistakes
 # TODO: danbooru.donmai.us have a way more richer API than others, that's the problem. Post and PostQuery classes have less parameters than API could accept. I need to make DanbooruPost and DanbooruPostQuery classes i guess? Also for another engines.
 class BaseDanbooruClient(BaseBooruClient):
     rating_names: ClassVar = {
@@ -16,7 +17,7 @@ class BaseDanbooruClient(BaseBooruClient):
         Rating.EXPLICIT: "explicit",
     }
 
-    async def post_list(self, **query: Unpack[PostQuery]) -> list[Post]:
+    async def post_list(self, **query: Unpack[PostQuery]) -> list[DanbooruPost]:
         params = {
             "tags": self._build_tags(
                 tags=query.get("tags"), rating=query.get("rating")

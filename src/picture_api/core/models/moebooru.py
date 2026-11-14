@@ -1,0 +1,41 @@
+from datetime import datetime
+
+from picture_api.core.models.base import Post
+
+
+class MoebooruPost(Post):
+    created_at: datetime
+    updated_at: datetime
+    change: int
+
+    creator_id: int | None = None
+    approver_id: int | None = None
+    author: str  # TODO: make author's field name same everywhere
+
+    file_size: int
+    file_ext: str
+
+    preview_width: int
+    preview_height: int
+    actual_preview_width: int
+    actual_preview_height: int
+
+    sample_width: int
+    sample_height: int
+    sample_file_size: int
+
+    jpeg_url: str | None = None
+    jpeg_width: int | None = None
+    jpeg_height: int | None = None
+    jpeg_file_size: int | None = None
+
+    status: str
+    has_children: bool
+    is_shown_in_index: bool
+    is_pending: bool
+    is_held: bool
+    is_rating_locked: bool
+    is_note_locked: bool
+
+    last_noted_at: int = 0
+    last_commented_at: int = 0

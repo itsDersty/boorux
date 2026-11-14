@@ -3,6 +3,7 @@ from typing import ClassVar, Unpack
 from picture_api.clients.base import BaseBooruClient
 from picture_api.core.enums import Rating
 from picture_api.core.models.base import Comment, Pool, PoolDetail, Post, Tag
+from picture_api.core.models.moebooru import MoebooruPost
 from picture_api.core.queries import (
     CommentQuery,
     PoolDetailQuery,
@@ -20,7 +21,7 @@ class BaseMoebooruClient(BaseBooruClient):
         Rating.EXPLICIT: "explicit",
     }
 
-    async def post_list(self, **query: Unpack[PostQuery]) -> list[Post]:
+    async def post_list(self, **query: Unpack[PostQuery]) -> list[MoebooruPost]:
         params = {
             "tags": self._build_tags(
                 tags=query.get("tags"), rating=query.get("rating")

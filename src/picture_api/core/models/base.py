@@ -22,6 +22,9 @@ class Post(BaseModel):
     preview_url: str | None = Field(
         default=None, validation_alias=AliasChoices("preview_url", "preview_file_url")
     )
+    sample_url: str | None = Field(
+        default=None, validation_alias=AliasChoices("sample_url", "large_file_url")
+    )
     score: int = 0
     height: int = Field(validation_alias=AliasChoices("height", "image_height"))
     width: int = Field(validation_alias=AliasChoices("width", "image_width"))
@@ -47,7 +50,6 @@ class Post(BaseModel):
             return Rating.GENERAL
 
         match raw_rating.lower():
-            # TODO: should i put s/safe in GENERAL or SENSITIVE?
             case "g" | "general" | "s" | "safe":
                 return Rating.GENERAL
             case "sensitive":
@@ -58,6 +60,13 @@ class Post(BaseModel):
                 return Rating.EXPLICIT
             case _:
                 return Rating.GENERAL
+
+    @field_validator("parent_id", mode="after")
+    @classmethod
+    def _validate_parent_id(cls, parent_id: int | None):
+        if parent_id == 0:
+            return
+        return parent_id
 
 
 class Comment(BaseModel):
