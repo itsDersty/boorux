@@ -22,7 +22,9 @@ class BaseMoebooruClient(BaseBooruClient):
 
     async def post_list(self, **query: Unpack[PostQuery]) -> list[Post]:
         params = {
-            "tags": self._build_tags(tags=query["tags"], rating=query["rating"]),
+            "tags": self._build_tags(
+                tags=query.get("tags"), rating=query.get("rating")
+            ),
             "limit": query.get("limit"),
             "page": query.get("page"),
         }

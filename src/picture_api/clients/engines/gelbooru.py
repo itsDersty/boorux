@@ -32,7 +32,9 @@ class BaseGelbooruClient(BaseBooruClient):
             "s": "post",
             "q": "index",
             "json": 1,
-            "tags": self._build_tags(tags=query["tags"], rating=query["rating"]),
+            "tags": self._build_tags(
+                tags=query.get("tags"), rating=query.get("rating")
+            ),
             "limit": query.get("limit"),
             "pid": query.get("page", 1) - 1,
         }
