@@ -2,7 +2,15 @@ from picture_api.clients.engines.moebooru import BaseMoebooruClient
 
 
 class Konachan(BaseMoebooruClient):
-    """Konachan client."""
+    """Client for interacting with the Konachan API.
+
+    Defaults to the primary `konachan.com` domain. If `konachan.com` is inaccessible or blocked in your region, you can switch
+    to the SFW mirror (`konachan.net`):
+
+    ```python
+    async with Konachan(base_url="https://konachan.net") as client:
+        ...
+    ```
+    """
 
     base_url = "https://konachan.com"
-    # TODO: .com domain is primary now, i guess that will be better? rating:safe could be applied anyway so why not
