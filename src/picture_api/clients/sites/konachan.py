@@ -1,7 +1,7 @@
 from picture_api.clients.engines.moebooru import BaseMoebooruClient
 
 
-class KonachanClient(BaseMoebooruClient):
+class Konachan(BaseMoebooruClient):
     """Konachan client."""
 
     base_url = "https://konachan.com"

@@ -5,7 +5,7 @@ from pathlib import Path
 
 from httpx import AsyncClient
 
-from picture_api.clients import KonachanClient
+from picture_api.clients import Konachan
 
 download_path = Path.cwd() / ".temp" / "test_imgs_004"
 
@@ -23,7 +23,7 @@ async def _download(client: AsyncClient, url: str, name: str):
     file.write_bytes(response.content)
 
 
-async def posts(konachan: KonachanClient, httpx_client: AsyncClient):
+async def posts(konachan: Konachan, httpx_client: AsyncClient):
     """Download some posts to download_path."""
     download_path.mkdir(parents=True, exist_ok=True)
 
@@ -38,7 +38,7 @@ async def posts(konachan: KonachanClient, httpx_client: AsyncClient):
         await _download(httpx_client, post.file_url, name)
 
 
-async def comments(konachan: KonachanClient):
+async def comments(konachan: Konachan):
     """Print some comments."""
     comments = await konachan.comment_list(post_id=1)  # first post always have comments
 
@@ -46,7 +46,7 @@ async def comments(konachan: KonachanClient):
         print(f"{comment.body} - id{comment.id} - by {comment.creator}")
 
 
-async def tags(konachan: KonachanClient):
+async def tags(konachan: Konachan):
     """Print some tags."""
     tags = await konachan.tag_list(limit=5)  # idk why it returns random tags
 
@@ -54,7 +54,7 @@ async def tags(konachan: KonachanClient):
         print(f"{tag.name} - id{tag.id} - count {tag.count}")
 
 
-async def pools(konachan: KonachanClient):
+async def pools(konachan: Konachan):
     """Print some pools."""
     pools = await konachan.pool_list()  # why it's always kinky shit
 
@@ -62,7 +62,7 @@ async def pools(konachan: KonachanClient):
         print(f"{pool.name} - id{pool.id} - {pool.description[:64]}")
 
 
-async def single_pool(konachan: KonachanClient):
+async def single_pool(konachan: Konachan):
     """Print some pool's data."""
     pool = await konachan.pool_get(id=556)
     # it's the last pool that i got from list api, so don't mind it
@@ -71,7 +71,7 @@ async def single_pool(konachan: KonachanClient):
 
 async def main():
     async with AsyncClient() as httpx_client:
-        konachan = KonachanClient(httpx_client=httpx_client)
+        konachan = Konachan(httpx_client=httpx_client)
 
         try:
             choice = int(
