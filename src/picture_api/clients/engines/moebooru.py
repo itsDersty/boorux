@@ -21,13 +21,8 @@ class BaseMoebooruClient(BaseBooruClient):
     }
 
     async def post_list(self, **query: Unpack[PostQuery]) -> list[Post]:
-        tags = query["tags"].copy()  # TODO: make tags not required parameter
-        if rating := query.get("rating"):
-            tags.append(f"rating:{self.rating_names[rating]}")
-
         params = {
-            "tags": " ".join(tags),
-            # TODO: could i somehow move .join thing somewhere? I will use it across every client
+            "tags": self._build_tags(tags=query["tags"], rating=query["rating"]),
             "limit": query.get("limit"),
             "page": query.get("page"),
         }

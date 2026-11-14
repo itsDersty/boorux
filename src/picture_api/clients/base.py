@@ -1,8 +1,9 @@
 from abc import ABC, abstractmethod
-from typing import Unpack
+from typing import ClassVar, Unpack
 
 from httpx import AsyncClient
 
+from picture_api.core.enums import Rating
 from picture_api.core.models import (
     Comment,
     Post,
@@ -17,6 +18,7 @@ from picture_api.core.queries import (
 
 class BaseBooruClient(ABC):
     base_url: str
+    rating_names: ClassVar[dict[Rating, str]]
 
     def __init__(
         self, *, httpx_client: AsyncClient, base_url: str | None = None
@@ -29,6 +31,15 @@ class BaseBooruClient(ABC):
 
         self.httpx_client = httpx_client
         self.base_url = resolved_url.rstrip("/")
+
+    def _build_tags(
+        self, *, tags: list[str] | None = None, rating: Rating | None = None
+    ) -> str:
+        tags = tags.copy() if tags else []
+        if rating:
+            tags.append(f"rating:{self.rating_names[rating]}")
+
+        return " ".join(tags)
 
     @abstractmethod
     async def post_list(self, **query: Unpack[PostQuery]) -> list[Post]: ...

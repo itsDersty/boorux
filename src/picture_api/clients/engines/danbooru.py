@@ -1,0 +1,62 @@
+from typing import ClassVar, Unpack
+
+from pydantic import Tag
+
+from picture_api.clients.base import BaseBooruClient
+from picture_api.core.enums import Rating
+from picture_api.core.models import Comment, Post
+from picture_api.core.queries import CommentQuery, PostQuery, TagQuery
+
+
+# TODO: danbooru.donmai.us have a way more richer API than others, that's the problem. Post and PostQuery classes have less parameters than API could accept. I need to make DanbooruPost and DanbooruPostQuery classes i guess? Also for another engines.
+class BaseDanbooruClient(BaseBooruClient):
+    rating_names: ClassVar = {
+        Rating.GENERAL: "general",
+        Rating.SENSITIVE: "safe",
+        Rating.QUESTIONABLE: "questionable",
+        Rating.EXPLICIT: "explicit",
+    }
+
+    async def post_list(self, **query: Unpack[PostQuery]) -> list[Post]:
+        params = {
+            "tags": self._build_tags(tags=query["tags"], rating=query["rating"]),
+            "limit": query.get("limit"),
+            "page": query.get("page"),
+        }
+        response = await self.httpx_client.get(
+            f"{self.base_url}/posts.json",
+            params=params,
+        )
+        response.raise_for_status()
+        body = response.json()
+
+        return [Post.model_validate(post) for post in body]
+
+    # TODO: add post_get()
+
+    async def comment_list(self, **query: Unpack[CommentQuery]) -> list[Comment]:
+        params = {"search[post_id]": query.get("post_id")}
+
+        response = await self.httpx_client.get(
+            f"{self.base_url}/comments.json",
+            params=params,
+        )
+        response.raise_for_status()
+        body = response.json()
+
+        return [Comment.model_validate(comment) for comment in body]
+
+    async def tag_list(self, **query: Unpack[TagQuery]) -> list[Tag]:
+        params = {
+            "search[id]": query.get("id"),
+            "limit": query.get("limit"),
+        }
+
+        response = await self.httpx_client.get(
+            f"{self.base_url}/tags.json",
+            params=params,
+        )
+        response.raise_for_status()
+        body = response.json()
+
+        return [Tag.model_validate(tag) for tag in body]

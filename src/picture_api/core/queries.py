@@ -4,7 +4,7 @@ from picture_api.core.enums import Rating
 
 
 class PostQuery(TypedDict):
-    tags: list[str]
+    tags: NotRequired[list[str]]
     limit: NotRequired[int]
     rating: NotRequired[Rating]
     page: NotRequired[int]

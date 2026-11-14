@@ -27,16 +27,12 @@ class BaseGelbooruClient(BaseBooruClient):
     }
 
     async def post_list(self, **query: Unpack[PostQuery]) -> list[Post]:
-        tags = query["tags"].copy()
-        if rating := query.get("rating"):
-            tags.append(f"rating:{self.rating_names[rating]}")
-
         params = {
             "page": "dapi",
             "s": "post",
             "q": "index",
             "json": 1,
-            "tags": " ".join(tags),
+            "tags": self._build_tags(tags=query["tags"], rating=query["rating"]),
             "limit": query.get("limit"),
             "pid": query.get("page", 1) - 1,
         }
