@@ -75,8 +75,8 @@ class BaseDanbooruClient(BaseBooruClient):
             {
                 "search[id]": query.get("id"),
                 "limit": query.get("limit"),
-                "search[category]": query.get("type"),
-                "search[post_count]": query.get("count"),
+                "search[category]": query.get("category"),
+                "search[post_count]": query.get("post_count"),
                 "search[created_at]": query.get("created_at"),
                 "search[updated_at]": query.get("updated_at"),
                 "search[name]": query.get("name"),
@@ -85,10 +85,7 @@ class BaseDanbooruClient(BaseBooruClient):
         )
         url = f"{self.base_url}/tags.json"
 
-        response = await self.httpx_client.get(
-            url,
-            params=params,
-        )
+        response = await self.httpx_client.get(url, params=params)
         response.raise_for_status()
         body = response.json()
 

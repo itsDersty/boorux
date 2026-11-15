@@ -50,7 +50,7 @@ async def tags(konachan: Konachan):
     tags = await konachan.tag_list(limit=5)  # idk why it returns random tags
 
     for i, tag in enumerate(tags):
-        print(f"{tag.name} - id{tag.id} - count {tag.count}")
+        print(f"{tag.name} - id{tag.id} - count {tag.post_count}")
 
 
 async def pools(konachan: Konachan):

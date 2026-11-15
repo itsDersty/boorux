@@ -20,8 +20,8 @@ class DanbooruCommentQuery(CommentQuery):
 
 
 class DanbooruTagQuery(TagQuery):
-    type: NotRequired[int]  # type -> API's category
-    count: NotRequired[int]  # count -> API's post_count
+    category: NotRequired[int]
+    post_count: NotRequired[int]
     created_at: NotRequired[int]
     updated_at: NotRequired[int]
 

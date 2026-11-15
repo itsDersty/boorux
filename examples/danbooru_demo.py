@@ -44,7 +44,7 @@ async def tags(danbooru: Danbooru):
     tags = await danbooru.tag_list(limit=5)
 
     for i, tag in enumerate(tags):
-        print(f"{tag.name} - id{tag.id} - count {tag.count}")
+        print(f"{tag.name} - id{tag.id} - count {tag.post_count}")
 
 
 async def pools(danbooru: Danbooru):

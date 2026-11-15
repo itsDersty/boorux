@@ -49,7 +49,7 @@ class Post(BaseModel):
         if not isinstance(raw_rating, str):
             return Rating.GENERAL
 
-        match raw_rating.lower():
+        match raw_rating.lower():  # TODO: maybe move this to Rating's enum _missing_?
             case "g" | "general" | "s" | "safe":
                 return Rating.GENERAL
             case "sensitive":
@@ -61,10 +61,10 @@ class Post(BaseModel):
             case _:
                 return Rating.GENERAL
 
-    @field_validator("parent_id", mode="after")
+    @field_validator("parent_id", mode="before")
     @classmethod
-    def _validate_parent_id(cls, parent_id: int | None):
-        if parent_id == 0:
+    def _validate_parent_id(cls, parent_id: Any):
+        if parent_id in (0, "0", ""):
             return
         return parent_id
 
@@ -78,11 +78,9 @@ class Comment(BaseModel):
 
 
 class Tag(BaseModel):
-    type: int = Field(validation_alias=AliasChoices("type", "category"))
-    # TODO: use enum for type
-    count: int = Field(
-        validation_alias=AliasChoices("count", "post_count")
-    )  # TODO: ALL "COUNT"s SHOULD BE RENAMED TO "POST_COUNT"
+    category: int = Field(validation_alias=AliasChoices("category", "type"))
+    # TODO: use enum for categories
+    post_count: int = Field(validation_alias=AliasChoices("post_count", "count"))
     name: str
     id: int
 
