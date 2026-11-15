@@ -1,6 +1,6 @@
 from abc import ABC, abstractmethod
 from types import TracebackType
-from typing import ClassVar, Self, Unpack
+from typing import Any, ClassVar, Self, Unpack
 
 from httpx import AsyncClient
 
@@ -10,7 +10,7 @@ from picture_api.core.models.base import (
     Post,
     Tag,
 )
-from picture_api.core.queries import (
+from picture_api.core.queries.base import (
     CommentQuery,
     PostQuery,
     TagQuery,
@@ -50,6 +50,13 @@ class BaseBooruClient(ABC):
             },
             # FINALLYYYY I GOT RID OF 304s. All i needed is http2 and my browser's user-agent. idk how long it would work but let's find out
             # upd: nah, but with another headers its fine i guess? I think it will stop working after some time again. I tried httpx-curl-cffi before but it didn't worked
+            # TODO: upd2: I noticed that danbooru api requires custom header for api
+            # Clients should identify themselves with a unique User-Agent
+            # header that contains your user ID, for example YourBotName/1.0 (user #id),
+            # where id is your Danbooru user ID.
+            # Don't impersonate browsers or use the default header
+            # of your library.
+            # TODO: but anyway my headers still works. I probably will change them later?
         )
 
     async def __aenter__(self) -> Self:
@@ -78,6 +85,9 @@ class BaseBooruClient(ABC):
             tags.append(f"rating:{self.rating_names[rating]}")
 
         return " ".join(tags)
+
+    def _clean_params(self, params: dict[str, Any]) -> dict[str, Any]:
+        return {k: v for k, v in params.items() if v is not None}
 
     @abstractmethod
     async def post_list(self, **query: Unpack[PostQuery]) -> list[Post]: ...

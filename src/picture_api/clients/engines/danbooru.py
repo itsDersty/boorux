@@ -2,19 +2,19 @@ from typing import ClassVar, Unpack
 
 from picture_api.clients.base import BaseBooruClient
 from picture_api.core.enums import Rating
-from picture_api.core.models.base import Comment, Pool, PoolDetail, Tag
-from picture_api.core.models.danbooru import DanbooruPost
-from picture_api.core.queries import (
-    CommentQuery,
+from picture_api.core.models.base import Comment, Tag
+from picture_api.core.models.danbooru import DanbooruPool, DanbooruPost
+from picture_api.core.queries.base import (
     PoolDetailQuery,
-    PoolQuery,
     PostQuery,
-    TagQuery,
+)
+from picture_api.core.queries.danbooru import (
+    DanbooruCommentQuery,
+    DanbooruPoolQuery,
+    DanbooruTagQuery,
 )
 
 
-# TODO: this client wasn't tested because of cloudflare captcha, so maybe there's many mistakes
-# TODO: danbooru.donmai.us have a way more richer API than others, that's the problem. Post and PostQuery classes have less parameters than API could accept. I need to make DanbooruPost and DanbooruPostQuery classes i guess? Also for another engines.
 class BaseDanbooruClient(BaseBooruClient):
     rating_names: ClassVar = {
         Rating.GENERAL: "general",
@@ -24,13 +24,15 @@ class BaseDanbooruClient(BaseBooruClient):
     }
 
     async def post_list(self, **query: Unpack[PostQuery]) -> list[DanbooruPost]:
-        params = {
-            "tags": self._build_tags(
-                tags=query.get("tags"), rating=query.get("rating")
-            ),
-            "limit": query.get("limit"),
-            "page": query.get("page"),
-        }
+        params = self._clean_params(
+            {
+                "tags": self._build_tags(
+                    tags=query.get("tags"), rating=query.get("rating")
+                ),
+                "limit": query.get("limit"),
+                "page": query.get("page"),
+            }
+        )
         response = await self.httpx_client.get(
             f"{self.base_url}/posts.json",
             params=params,
@@ -42,8 +44,21 @@ class BaseDanbooruClient(BaseBooruClient):
 
     # TODO: add post_get()
 
-    async def comment_list(self, **query: Unpack[CommentQuery]) -> list[Comment]:
-        params = {"search[post_id]": query.get("post_id")}
+    async def comment_list(
+        self, **query: Unpack[DanbooruCommentQuery]
+    ) -> list[Comment]:
+        params = self._clean_params(
+            {
+                "search[post_id]": query.get("post_id"),
+                "search[score]": query.get("score"),
+                "search[created_at]": query.get("created_at"),
+                "search[body]": query.get("body"),
+                "search[is_deleted]": query.get("is_deleted"),
+                "search[is_sticky]": query.get("is_sticky"),
+                "search[is_edited]": query.get("is_edited"),
+                "search[do_not_bump_post]": query.get("do_not_bump_post"),
+            }
+        )
 
         response = await self.httpx_client.get(
             f"{self.base_url}/comments.json",
@@ -54,19 +69,21 @@ class BaseDanbooruClient(BaseBooruClient):
 
         return [Comment.model_validate(comment) for comment in body]
 
-    async def tag_list(self, **query: Unpack[TagQuery]) -> list[Tag]:
-        if tag_id := query.get("id"):
-            params = {
-                "search[id]": tag_id,
+    async def tag_list(self, **query: Unpack[DanbooruTagQuery]) -> list[Tag]:
+
+        params = self._clean_params(
+            {
+                "search[id]": query.get("id"),
                 "limit": query.get("limit"),
+                "search[category]": query.get("type"),
+                "search[post_count]": query.get("count"),
+                "search[created_at]": query.get("created_at"),
+                "search[updated_at]": query.get("updated_at"),
+                "search[name]": query.get("name"),
+                "search[is_deprecated]": query.get("is_deprecated"),
             }
-            url = f"{self.base_url}/tags.json"
-        else:
-            params = {
-                "format": "json",
-                "limit": query.get("limit"),
-            }
-            url = f"{self.base_url}/tags"
+        )
+        url = f"{self.base_url}/tags.json"
 
         response = await self.httpx_client.get(
             url,
@@ -77,11 +94,18 @@ class BaseDanbooruClient(BaseBooruClient):
 
         return [Tag.model_validate(tag) for tag in body]
 
-    async def pool_list(self, **query: Unpack[PoolQuery]) -> list[Pool]:
-        params = {
-            "search[name_contains]": query.get("query"),
-            "page": query.get("page"),
-        }
+    async def pool_list(self, **query: Unpack[DanbooruPoolQuery]) -> list[DanbooruPool]:
+        params = self._clean_params(
+            {  # TODO: make it better
+                "search[name_contains]": query.get("name_contains"),
+                "page": query.get("page"),
+                "search[created_at]": query.get("created_at"),
+                "search[updated_at]": query.get("updated_at"),
+                "search[name]": query.get("name"),
+                "search[description]": query.get("description"),
+                "search[is_deleted]": query.get("is_deleted"),
+            }
+        )
 
         response = await self.httpx_client.get(
             f"{self.base_url}/pools.json",
@@ -90,13 +114,10 @@ class BaseDanbooruClient(BaseBooruClient):
         response.raise_for_status()
         body = response.json()
 
-        return [Pool.model_validate(pool) for pool in body]
+        return [DanbooruPool.model_validate(pool) for pool in body]
 
-    async def pool_get(self, **query: Unpack[PoolDetailQuery]) -> PoolDetail:
-        params = {
-            "page": query.get("page"),
-            # TODO: I guess page parameter is useless for danbooru. I need to make it only for some clients, not all.
-        }
+    async def pool_get(self, **query: Unpack[PoolDetailQuery]) -> DanbooruPool:
+        params = {}
 
         response = await self.httpx_client.get(
             f"{self.base_url}/pools/{query['id']}.json",
@@ -105,4 +126,4 @@ class BaseDanbooruClient(BaseBooruClient):
         response.raise_for_status()
         body = response.json()
 
-        return PoolDetail.model_validate(body)
+        return DanbooruPool.model_validate(body)

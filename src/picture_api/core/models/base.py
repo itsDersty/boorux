@@ -92,5 +92,4 @@ class Pool(BaseModel):
     description: str
 
 
-class PoolDetail(Pool):
-    posts: list[Post] = Field(default_factory=list)
+class PoolDetail(Pool): ...

@@ -41,7 +41,7 @@ async def comments(danbooru: Danbooru):
 
 async def tags(danbooru: Danbooru):
     """Print some tags."""
-    tags = await danbooru.tag_list(limit=5)  # idk why it returns random tags
+    tags = await danbooru.tag_list(limit=5)
 
     for i, tag in enumerate(tags):
         print(f"{tag.name} - id{tag.id} - count {tag.count}")
@@ -59,7 +59,7 @@ async def pools(danbooru: Danbooru):
 
 async def single_pool(danbooru: Danbooru):
     """Print some pool's data."""
-    pool = await danbooru.pool_get(id=4587)  # Very innocent pool, i like it :D
+    pool = await danbooru.pool_get(id=4587)  # Very innocent and cute pool, i like it :D
     print(pool)
 
 

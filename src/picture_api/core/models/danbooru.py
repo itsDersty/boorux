@@ -4,7 +4,7 @@ from typing import Any
 from pydantic import BaseModel, Field, field_validator
 
 from picture_api.core.enums import Rating
-from picture_api.core.models.base import Post, TagList
+from picture_api.core.models.base import Pool, Post, TagList
 
 
 class DanbooruMediaVariant(BaseModel):
@@ -90,3 +90,12 @@ class DanbooruPost(Post):
         if isinstance(raw_rating, str) and raw_rating.lower() == "s":
             return Rating.SENSITIVE
         return super()._validate_rating(raw_rating)
+
+
+class DanbooruPool(Pool):
+    created_at: datetime
+    updated_at: datetime
+    is_active: bool
+    is_deleted: bool
+
+    post_ids: list[int] = Field(default_factory=list)

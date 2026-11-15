@@ -20,10 +20,9 @@ class TagQuery(TypedDict):
 
 
 class PoolQuery(TypedDict):
-    query: NotRequired[str]
+    name_contains: NotRequired[str]
     page: NotRequired[int]
 
 
 class PoolDetailQuery(TypedDict):
     id: int
-    page: NotRequired[int]

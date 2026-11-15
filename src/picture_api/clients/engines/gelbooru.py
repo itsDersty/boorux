@@ -8,7 +8,7 @@ from picture_api.core.models.base import (
     Tag,
 )
 from picture_api.core.models.gelbooru import GelbooruPost
-from picture_api.core.queries import (
+from picture_api.core.queries.base import (
     CommentQuery,
     PostQuery,
     TagQuery,

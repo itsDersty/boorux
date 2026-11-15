@@ -1,6 +1,8 @@
 from datetime import datetime
 
-from picture_api.core.models.base import Post
+from pydantic import Field
+
+from picture_api.core.models.base import PoolDetail, Post
 
 
 class MoebooruPost(Post):
@@ -39,3 +41,9 @@ class MoebooruPost(Post):
 
     last_noted_at: int = 0
     last_commented_at: int = 0
+
+
+class MoebooruPoolDetail(PoolDetail):
+    posts: list[MoebooruPost] = Field(default_factory=list)
+    # TODO: maybe add autogenerate post_ids like in danbooru? I don't know
+    # Or somehow allow Danbooru client make second request to get posts?
