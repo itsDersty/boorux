@@ -80,9 +80,10 @@ class Comment(BaseModel):
 class Tag(BaseModel):
     type: int = Field(validation_alias=AliasChoices("type", "category"))
     # TODO: use enum for type
-    count: int = Field(validation_alias=AliasChoices("count", "post_count"))
+    count: int = Field(
+        validation_alias=AliasChoices("count", "post_count")
+    )  # TODO: ALL "COUNT"s SHOULD BE RENAMED TO "POST_COUNT"
     name: str
-    # ambiguous: bool = False # TODO: resolve this. safebooru had it, danbooru and other clients doesnt. Idk what this even means
     id: int
 
 
@@ -92,4 +93,4 @@ class Pool(BaseModel):
     description: str
 
 
-class PoolDetail(Pool): ...
+class PoolDetail(Pool): ...  # TODO: moebooru using it, i will move it

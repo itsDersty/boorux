@@ -5,9 +5,8 @@ from picture_api.clients.base import BaseBooruClient
 from picture_api.core.enums import Rating
 from picture_api.core.models.base import (
     Comment,
-    Tag,
 )
-from picture_api.core.models.gelbooru import GelbooruPost
+from picture_api.core.models.gelbooru import GelbooruPost, GelbooruTag
 from picture_api.core.queries.base import (
     CommentQuery,
     PostQuery,
@@ -70,7 +69,7 @@ class BaseGelbooruClient(BaseBooruClient):
             for comment in body.findall("comment")
         ]
 
-    async def tag_list(self, **query: Unpack[TagQuery]) -> list[Tag]:
+    async def tag_list(self, **query: Unpack[TagQuery]) -> list[GelbooruTag]:
         params = {
             "page": "dapi",
             "s": "tag",
@@ -86,4 +85,4 @@ class BaseGelbooruClient(BaseBooruClient):
         response.raise_for_status()
         body = ET.fromstring(response.content)
 
-        return [Tag.model_validate(tag.attrib) for tag in body.findall("tag")]
+        return [GelbooruTag.model_validate(tag.attrib) for tag in body.findall("tag")]

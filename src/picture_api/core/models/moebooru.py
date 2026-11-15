@@ -2,7 +2,7 @@ from datetime import datetime
 
 from pydantic import Field
 
-from picture_api.core.models.base import PoolDetail, Post
+from picture_api.core.models.base import PoolDetail, Post, Tag
 
 
 class MoebooruPost(Post):
@@ -41,6 +41,10 @@ class MoebooruPost(Post):
 
     last_noted_at: int = 0
     last_commented_at: int = 0
+
+
+class MoebooruTag(Tag):
+    ambiguous: bool = False
 
 
 class MoebooruPoolDetail(PoolDetail):

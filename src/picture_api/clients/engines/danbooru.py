@@ -2,8 +2,8 @@ from typing import ClassVar, Unpack
 
 from picture_api.clients.base import BaseBooruClient
 from picture_api.core.enums import Rating
-from picture_api.core.models.base import Comment, Tag
-from picture_api.core.models.danbooru import DanbooruPool, DanbooruPost
+from picture_api.core.models.base import Comment
+from picture_api.core.models.danbooru import DanbooruPool, DanbooruPost, DanbooruTag
 from picture_api.core.queries.base import (
     PoolDetailQuery,
     PostQuery,
@@ -69,7 +69,7 @@ class BaseDanbooruClient(BaseBooruClient):
 
         return [Comment.model_validate(comment) for comment in body]
 
-    async def tag_list(self, **query: Unpack[DanbooruTagQuery]) -> list[Tag]:
+    async def tag_list(self, **query: Unpack[DanbooruTagQuery]) -> list[DanbooruTag]:
 
         params = self._clean_params(
             {
@@ -92,7 +92,7 @@ class BaseDanbooruClient(BaseBooruClient):
         response.raise_for_status()
         body = response.json()
 
-        return [Tag.model_validate(tag) for tag in body]
+        return [DanbooruTag.model_validate(tag) for tag in body]
 
     async def pool_list(self, **query: Unpack[DanbooruPoolQuery]) -> list[DanbooruPool]:
         params = self._clean_params(
