@@ -49,18 +49,17 @@ async def tags(danbooru: Danbooru):
 
 async def pools(danbooru: Danbooru):
     """Print some pools."""
-    raise NotImplementedError("Danbooru client doesn't have pool function for now. ;(")
-    pools = await danbooru.pool_list()  # why it's always kinky shit
+    pools = await danbooru.pool_list(query="yuyuko")
 
     for i, pool in enumerate(pools):
-        print(f"{pool.name} - id{pool.id} - {pool.description[:64]}")
+        print(
+            f"{pool.name} - id{pool.id} - {pool.description[:64]}"
+        )  # description was eaten by yuyuko... om nom nom
 
 
 async def single_pool(danbooru: Danbooru):
     """Print some pool's data."""
-    raise NotImplementedError("Danbooru client doesn't have pool function for now. ;(")
-    pool = await danbooru.pool_get(id=556)
-    # it's the last pool that i got from list api, so don't mind it
+    pool = await danbooru.pool_get(id=4587)  # Very innocent pool, i like it :D
     print(pool)
 
 
@@ -76,8 +75,8 @@ Available functionionality:
 1. Download posts (post_list)
 2. Show comments (comment_list)
 3. Show tags (tag_list)
-4. WIP - Show pools (pool_list)
-5. WIP - Show pool's data (pool_get)
+4. Show pools (pool_list)
+5. Show pool's data (pool_get)
 
 To choose the option, type a number.
 To exit the script, CTRL+C or random input.

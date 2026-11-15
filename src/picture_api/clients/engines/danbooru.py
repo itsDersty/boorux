@@ -2,9 +2,15 @@ from typing import ClassVar, Unpack
 
 from picture_api.clients.base import BaseBooruClient
 from picture_api.core.enums import Rating
-from picture_api.core.models.base import Comment, Tag
+from picture_api.core.models.base import Comment, Pool, PoolDetail, Tag
 from picture_api.core.models.danbooru import DanbooruPost
-from picture_api.core.queries import CommentQuery, PostQuery, TagQuery
+from picture_api.core.queries import (
+    CommentQuery,
+    PoolDetailQuery,
+    PoolQuery,
+    PostQuery,
+    TagQuery,
+)
 
 
 # TODO: this client wasn't tested because of cloudflare captcha, so maybe there's many mistakes
@@ -70,3 +76,33 @@ class BaseDanbooruClient(BaseBooruClient):
         body = response.json()
 
         return [Tag.model_validate(tag) for tag in body]
+
+    async def pool_list(self, **query: Unpack[PoolQuery]) -> list[Pool]:
+        params = {
+            "search[name_contains]": query.get("query"),
+            "page": query.get("page"),
+        }
+
+        response = await self.httpx_client.get(
+            f"{self.base_url}/pools.json",
+            params=params,
+        )
+        response.raise_for_status()
+        body = response.json()
+
+        return [Pool.model_validate(pool) for pool in body]
+
+    async def pool_get(self, **query: Unpack[PoolDetailQuery]) -> PoolDetail:
+        params = {
+            "page": query.get("page"),
+            # TODO: I guess page parameter is useless for danbooru. I need to make it only for some clients, not all.
+        }
+
+        response = await self.httpx_client.get(
+            f"{self.base_url}/pools/{query['id']}.json",
+            params=params,
+        )
+        response.raise_for_status()
+        body = response.json()
+
+        return PoolDetail.model_validate(body)
