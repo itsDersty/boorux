@@ -1,4 +1,4 @@
-from enum import StrEnum
+from enum import IntEnum, StrEnum
 
 
 class Rating(StrEnum):
@@ -15,3 +15,31 @@ class Rating(StrEnum):
 
     EXPLICIT = "explicit"
     """Not safe for work (NSFW) content containing explicit sexual acts, genitalia, or graphic violence."""
+
+
+class TagCategory(IntEnum):
+    """Tag categories."""
+
+    # TODO: this enum is eligible for Danbooru and Moebooru engines, i'm not sure about Gelbooru-based sites.
+
+    GENERAL = 0
+    """General tags describing objects, actions, clothing, or attributes."""
+
+    ARTIST = 1
+    """Names or aliases of the creator, illustrator, or circle."""
+
+    COPYRIGHT = 3
+    """Source material, franchise, series, or intellectual property."""
+
+    CHARACTER = 4
+    """Names of specific characters appearing in the image."""
+
+    META = 5
+    """Technical metadata, image format, resolution, or commentary tags."""
+
+
+def a(x: TagCategory):
+    pass
+
+
+a(1)

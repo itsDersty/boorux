@@ -2,7 +2,7 @@ from typing import Annotated, Any
 
 from pydantic import AliasChoices, BaseModel, BeforeValidator, Field, field_validator
 
-from picture_api.core.enums import Rating
+from picture_api.core.enums import Rating, TagCategory
 
 
 def _split_tags(raw_tags: Any) -> list[str]:
@@ -45,7 +45,7 @@ class Post(BaseModel):
 
     @field_validator("rating", mode="before")
     @classmethod
-    def _validate_rating(cls, raw_rating: str) -> Rating:
+    def _validate_rating(cls, raw_rating: Any) -> Rating:
         if not isinstance(raw_rating, str):
             return Rating.GENERAL
 
@@ -78,7 +78,7 @@ class Comment(BaseModel):
 
 
 class Tag(BaseModel):
-    category: int = Field(validation_alias=AliasChoices("category", "type"))
+    category: TagCategory = Field(validation_alias=AliasChoices("category", "type"))
     # TODO: use enum for categories
     post_count: int = Field(validation_alias=AliasChoices("post_count", "count"))
     name: str

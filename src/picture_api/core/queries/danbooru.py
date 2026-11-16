@@ -1,5 +1,6 @@
 from typing import NotRequired
 
+from picture_api.core.enums import TagCategory
 from picture_api.core.queries.base import CommentQuery, PoolQuery, TagQuery
 
 # TODO: add DanbooruPostQuery
@@ -20,7 +21,7 @@ class DanbooruCommentQuery(CommentQuery):
 
 
 class DanbooruTagQuery(TagQuery):
-    category: NotRequired[int]
+    category: NotRequired[TagCategory]
     post_count: NotRequired[int]
     created_at: NotRequired[int]
     updated_at: NotRequired[int]
@@ -32,7 +33,6 @@ class DanbooruTagQuery(TagQuery):
 
 
 class DanbooruPoolQuery(PoolQuery):
-    # TODO: PoolQuery.query = API's name_contains. Maybe i will rename query to name_contains in PoolQuery?
     created_at: NotRequired[int]
     updated_at: NotRequired[int]
 
