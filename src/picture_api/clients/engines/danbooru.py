@@ -6,8 +6,11 @@ from picture_api.core.enums import Rating
 from picture_api.core.models.base import Comment
 from picture_api.core.models.danbooru import DanbooruPool, DanbooruPost, DanbooruTag
 from picture_api.core.queries.base import (
+    CommentDetailQuery,
     PoolDetailQuery,
+    PostDetailQuery,
     PostQuery,
+    TagDetailQuery,
 )
 from picture_api.core.queries.danbooru import (
     DanbooruCommentQuery,
@@ -43,7 +46,13 @@ class BaseDanbooruClient(BaseBooruClient):
 
         return [DanbooruPost.model_validate(post) for post in body]
 
-    # TODO: add post_get()
+    async def post_get(self, **query: Unpack[PostDetailQuery]) -> DanbooruPost:
+        response = await self.httpx_client.get(
+            f"{self.base_url}/posts/{query['id']}.json"
+        )
+        response.raise_for_status()
+        body = response.json()
+        return DanbooruPost.model_validate(body)
 
     async def comment_list(
         self, **query: Unpack[DanbooruCommentQuery]
@@ -70,6 +79,14 @@ class BaseDanbooruClient(BaseBooruClient):
 
         return [Comment.model_validate(comment) for comment in body]
 
+    async def comment_get(self, **query: Unpack[CommentDetailQuery]) -> Comment:
+        response = await self.httpx_client.get(
+            f"{self.base_url}/comments/{query['id']}.json"
+        )
+        response.raise_for_status()
+        body = response.json()
+        return Comment.model_validate(body)
+
     async def tag_list(
         self, **query: Unpack[DanbooruTagQuery]
     ) -> Sequence[DanbooruTag]:  # ty: ignore[incompatible-method-override]
@@ -93,6 +110,14 @@ class BaseDanbooruClient(BaseBooruClient):
         body = response.json()
 
         return [DanbooruTag.model_validate(tag) for tag in body]
+
+    async def tag_get(self, **query: Unpack[TagDetailQuery]) -> DanbooruTag:
+        response = await self.httpx_client.get(
+            f"{self.base_url}/tags/{query['id']}.json"
+        )
+        response.raise_for_status()
+        body = response.json()
+        return DanbooruTag.model_validate(body)
 
     async def pool_list(self, **query: Unpack[DanbooruPoolQuery]) -> list[DanbooruPool]:
         params = self._clean_params(
