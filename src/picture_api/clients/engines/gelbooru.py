@@ -2,7 +2,7 @@ import xml.etree.ElementTree as ET
 from collections.abc import Sequence
 from typing import ClassVar, Unpack
 
-from picture_api.clients.base import BaseBooruClient
+from picture_api.clients.engines.base import BaseBooruEngine
 from picture_api.core.enums import Rating
 from picture_api.core.models.gelbooru import GelbooruComment, GelbooruPost, GelbooruTag
 from picture_api.core.queries.base import (
@@ -15,7 +15,7 @@ from picture_api.core.queries.base import (
 # TODO: gelbooru.com requires authroization, but i still didn't implement it.
 
 
-class BaseGelbooruClient(BaseBooruClient):
+class GelbooruEngine(BaseBooruEngine):
     rating_names: ClassVar = {
         Rating.GENERAL: "general",
         Rating.SENSITIVE: "safe",

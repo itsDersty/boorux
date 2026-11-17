@@ -1,7 +1,7 @@
-from picture_api.clients.engines.moebooru import BaseMoebooruClient
+from picture_api.clients.engines.moebooru import MoebooruEngine
 
 
-class Konachan(BaseMoebooruClient):
+class Konachan(MoebooruEngine):
     """Client for interacting with the Konachan API.
 
     Defaults to the primary `konachan.com` domain. If `konachan.com` is inaccessible or blocked in your region, you can switch

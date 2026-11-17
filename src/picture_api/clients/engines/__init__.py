@@ -1,5 +1,5 @@
-from .danbooru import BaseDanbooruClient
-from .gelbooru import BaseGelbooruClient
-from .moebooru import BaseMoebooruClient
+from .danbooru import DanbooruEngine
+from .gelbooru import GelbooruEngine
+from .moebooru import MoebooruEngine
 
-__all__ = ["BaseDanbooruClient", "BaseGelbooruClient", "BaseMoebooruClient"]
+__all__ = ["DanbooruEngine", "GelbooruEngine", "MoebooruEngine"]

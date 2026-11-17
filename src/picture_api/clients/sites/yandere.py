@@ -1,7 +1,7 @@
-from picture_api.clients.engines.moebooru import BaseMoebooruClient
+from picture_api.clients.engines.moebooru import MoebooruEngine
 
 
-class Yandere(BaseMoebooruClient):
+class Yandere(MoebooruEngine):
     """Yande.re client."""
 
     base_url = "https://yande.re"

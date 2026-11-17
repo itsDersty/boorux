@@ -1,7 +1,7 @@
-from picture_api.clients.engines.moebooru import BaseMoebooruClient
+from picture_api.clients.engines.moebooru import MoebooruEngine
 
 
-class Sakugabooru(BaseMoebooruClient):
+class Sakugabooru(MoebooruEngine):
     """Sakugabooru client."""
 
     base_url = "https://www.sakugabooru.com"

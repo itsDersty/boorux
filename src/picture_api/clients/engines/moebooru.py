@@ -1,7 +1,7 @@
 from collections.abc import Sequence
 from typing import ClassVar, Unpack
 
-from picture_api.clients.base import BaseBooruClient
+from picture_api.clients.engines.base import BaseBooruEngine
 from picture_api.core.enums import Rating
 from picture_api.core.models.base import Pool
 from picture_api.core.models.moebooru import (
@@ -19,7 +19,7 @@ from picture_api.core.queries.base import (
 from picture_api.core.queries.moebooru import MoebooruPoolDetailQuery
 
 
-class BaseMoebooruClient(BaseBooruClient):
+class MoebooruEngine(BaseBooruEngine):
     rating_names: ClassVar = {
         Rating.GENERAL: "safe",
         Rating.SENSITIVE: "safe",

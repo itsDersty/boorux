@@ -1,7 +1,7 @@
 from collections.abc import Sequence
 from typing import ClassVar, Unpack
 
-from picture_api.clients.base import BaseBooruClient
+from picture_api.clients.engines.base import BaseBooruEngine
 from picture_api.core.enums import Rating
 from picture_api.core.models.base import Comment
 from picture_api.core.models.danbooru import (
@@ -20,7 +20,7 @@ from picture_api.core.queries.danbooru import (
 )
 
 
-class BaseDanbooruClient(BaseBooruClient):
+class DanbooruEngine(BaseBooruEngine):
     rating_names: ClassVar = {
         Rating.GENERAL: "general",
         Rating.SENSITIVE: "sensitive",
@@ -55,7 +55,7 @@ class BaseDanbooruClient(BaseBooruClient):
 
     async def comment_list(
         self, **query: Unpack[DanbooruCommentQuery]
-    ) -> Sequence[DanbooruComment]:  # ty: ignore[incompatible-method-override]
+    ) -> Sequence[DanbooruComment]:
         params = self._clean_params(
             {
                 "search[post_id]": query.get("post_id"),
@@ -88,7 +88,7 @@ class BaseDanbooruClient(BaseBooruClient):
 
     async def tag_list(
         self, **query: Unpack[DanbooruTagQuery]
-    ) -> Sequence[DanbooruTag]:  # ty: ignore[incompatible-method-override]
+    ) -> Sequence[DanbooruTag]:
 
         params = self._clean_params(
             {

@@ -1,24 +1,12 @@
-from abc import ABC, abstractmethod
-from collections.abc import Sequence
 from types import TracebackType
-from typing import Any, ClassVar, Self, Unpack
+from typing import Any, ClassVar, Self
 
 from httpx import AsyncClient
 
 from picture_api.core.enums import Rating
-from picture_api.core.models.base import (
-    Comment,
-    Post,
-    Tag,
-)
-from picture_api.core.queries.base import (
-    CommentQuery,
-    PostQuery,
-    TagQuery,
-)
 
 
-class BaseBooruClient(ABC):
+class BaseBooruEngine:
     base_url: str
     rating_names: ClassVar[dict[Rating, str]]
 
@@ -89,14 +77,3 @@ class BaseBooruClient(ABC):
 
     def _clean_params(self, params: dict[str, Any]) -> dict[str, Any]:
         return {k: v for k, v in params.items() if v is not None}
-
-    @abstractmethod
-    async def post_list(self, **query: Unpack[PostQuery]) -> Sequence[Post]: ...
-
-    @abstractmethod
-    async def comment_list(
-        self, **query: Unpack[CommentQuery]
-    ) -> Sequence[Comment]: ...
-
-    @abstractmethod
-    async def tag_list(self, **query: Unpack[TagQuery]) -> Sequence[Tag]: ...
