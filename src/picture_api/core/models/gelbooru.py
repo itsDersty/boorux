@@ -1,13 +1,12 @@
-from datetime import datetime
+from pydantic import AliasChoices, Field
 
-from picture_api.core.models.base import Post, Tag
+from picture_api.core.models.base import Comment, Post, Tag
 
 
 class GelbooruPost(Post):
     directory: int | str
     image: str
-    change: datetime
-    owner: str
+    change: int
     status: str
 
     sample: bool = False
@@ -20,3 +19,7 @@ class GelbooruPost(Post):
 
 class GelbooruTag(Tag):
     ambiguous: bool = False
+
+
+class GelbooruComment(Comment):
+    creator_name: str = Field(validation_alias=AliasChoices("creator_name", "creator"))

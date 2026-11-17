@@ -4,10 +4,7 @@ from typing import ClassVar, Unpack
 
 from picture_api.clients.base import BaseBooruClient
 from picture_api.core.enums import Rating
-from picture_api.core.models.base import (
-    Comment,
-)
-from picture_api.core.models.gelbooru import GelbooruPost, GelbooruTag
+from picture_api.core.models.gelbooru import GelbooruComment, GelbooruPost, GelbooruTag
 from picture_api.core.queries.base import (
     CommentQuery,
     PostQuery,
@@ -50,7 +47,9 @@ class BaseGelbooruClient(BaseBooruClient):
 
         return [GelbooruPost.model_validate(item) for item in body]
 
-    async def comment_list(self, **query: Unpack[CommentQuery]) -> Sequence[Comment]:
+    async def comment_list(
+        self, **query: Unpack[CommentQuery]
+    ) -> Sequence[GelbooruComment]:
         params = {
             "page": "dapi",
             "s": "comment",
@@ -66,7 +65,7 @@ class BaseGelbooruClient(BaseBooruClient):
         body = ET.fromstring(response.content)
 
         return [
-            Comment.model_validate(comment.attrib)
+            GelbooruComment.model_validate(comment.attrib)
             for comment in body.findall("comment")
         ]
 

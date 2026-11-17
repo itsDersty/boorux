@@ -45,7 +45,7 @@ async def comments(konachan: Konachan):
     comments = await konachan.comment_list(post_id=1)  # first post always have comments
 
     for i, comment in enumerate(comments):
-        print(f"{comment.body} - id{comment.id} - by {comment.creator}")
+        print(f"{comment.body} - id{comment.id} - by {comment.creator_name}")
 
 
 async def tags(konachan: Konachan):

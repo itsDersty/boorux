@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from pydantic import Field
+from pydantic import AliasChoices, Field
 
 from picture_api.core.models.base import Comment, Pool, Post, Tag
 
@@ -10,9 +10,13 @@ class MoebooruPost(Post):
     updated_at: datetime
     change: int
 
-    creator_id: int | None = None
+    uploader_id: int | None = Field(
+        default=None, validation_alias=AliasChoices("uploader_id", "creator_id")
+    )
     approver_id: int | None = None
-    author: str  # TODO: make author's field name same everywhere
+    uploader_name: str = Field(
+        validation_alias=AliasChoices("uploader_name", "owner", "author")
+    )
 
     file_size: int
     file_ext: str
@@ -44,7 +48,7 @@ class MoebooruPost(Post):
 
 
 class MoebooruComment(Comment):
-    creator: str
+    creator_name: str = Field(validation_alias=AliasChoices("creator_name", "creator"))
 
 
 class MoebooruTag(Tag):

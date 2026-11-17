@@ -1,3 +1,4 @@
+from datetime import datetime
 from typing import Annotated, Any
 
 from pydantic import AliasChoices, BaseModel, BeforeValidator, Field, field_validator
@@ -19,6 +20,7 @@ TagList = Annotated[list[str], BeforeValidator(_split_tags)]
 class Post(BaseModel):
     id: int
     file_url: str | None = None
+
     preview_url: str | None = Field(
         default=None, validation_alias=AliasChoices("preview_url", "preview_file_url")
     )
@@ -74,11 +76,11 @@ class Comment(BaseModel):
     post_id: int
     body: str
     creator_id: int
+    created_at: datetime
 
 
 class Tag(BaseModel):
     category: TagCategory = Field(validation_alias=AliasChoices("category", "type"))
-    # TODO: use enum for categories
     post_count: int = Field(validation_alias=AliasChoices("post_count", "count"))
     name: str
     id: int

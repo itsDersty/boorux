@@ -1,7 +1,7 @@
 from datetime import datetime
 from typing import Any
 
-from pydantic import BaseModel, Field, field_validator
+from pydantic import AliasChoices, BaseModel, Field, field_validator
 
 from picture_api.core.enums import Rating
 from picture_api.core.models.base import Comment, Pool, Post, Tag, TagList
@@ -35,7 +35,10 @@ class DanbooruMediaAsset(BaseModel):
 class DanbooruPost(Post):
     created_at: datetime
     updated_at: datetime
-    uploader_id: int
+    uploader_id: int | None = Field(
+        default=None, validation_alias=AliasChoices("uploader_id", "creator_id")
+    )
+    # TODO: make uploader_name field. It will grab id from additional field uploader (user type)
     approver_id: int | None = None
     pixiv_id: int | None = None
 
@@ -101,7 +104,6 @@ class DanbooruComment(Comment):
 
     updater_id: int
 
-    created_at: datetime
     updated_at: datetime
 
 
