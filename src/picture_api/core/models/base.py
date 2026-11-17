@@ -20,6 +20,7 @@ TagList = Annotated[list[str], BeforeValidator(_split_tags)]
 class Post(BaseModel):
     id: int
     file_url: str | None = None
+    updated_at: datetime
 
     preview_url: str | None = Field(
         default=None, validation_alias=AliasChoices("preview_url", "preview_file_url")
@@ -34,7 +35,7 @@ class Post(BaseModel):
     tags: TagList = Field(
         validation_alias=AliasChoices("tags", "tag_string"), default_factory=list
     )
-    hash: str | None = Field(default=None, validation_alias=AliasChoices("hash", "md5"))
+    md5: str | None = Field(default=None, validation_alias=AliasChoices("md5", "hash"))
     source: str | None = None
     parent_id: int | None = None
 

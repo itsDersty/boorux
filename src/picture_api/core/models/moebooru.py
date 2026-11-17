@@ -1,22 +1,19 @@
 from datetime import datetime
 
-from pydantic import AliasChoices, Field
+from pydantic import AliasChoices, Field, computed_field
 
 from picture_api.core.models.base import Comment, Pool, Post, Tag
 
 
 class MoebooruPost(Post):
     created_at: datetime
-    updated_at: datetime
     change: int
 
     uploader_id: int | None = Field(
         default=None, validation_alias=AliasChoices("uploader_id", "creator_id")
     )
+    uploader_name: str = Field(validation_alias=AliasChoices("uploader_name", "author"))
     approver_id: int | None = None
-    uploader_name: str = Field(
-        validation_alias=AliasChoices("uploader_name", "owner", "author")
-    )
 
     file_size: int
     file_ext: str
@@ -43,8 +40,9 @@ class MoebooruPost(Post):
     is_rating_locked: bool
     is_note_locked: bool
 
-    last_noted_at: int = 0
-    last_commented_at: int = 0
+    last_noted_at: datetime | None = None
+    last_commented_at: datetime | None = None
+    # TODO: maybe add None validation when value=0? For both
 
 
 class MoebooruComment(Comment):
@@ -57,5 +55,8 @@ class MoebooruTag(Tag):
 
 class MoebooruPoolDetail(Pool):
     posts: list[MoebooruPost] = Field(default_factory=list)
-    # TODO: maybe add autogenerate post_ids like in danbooru? I don't know
-    # Or somehow allow Danbooru client make second request to get posts?
+
+    @computed_field
+    @property
+    def post_ids(self) -> list[int]:  # post_ids field like in Danbooru
+        return [post.id for post in self.posts]

@@ -16,6 +16,23 @@ class Rating(StrEnum):
     EXPLICIT = "explicit"
     """Not safe for work (NSFW) content containing explicit sexual acts, genitalia, or graphic violence."""
 
+    @classmethod
+    def _missing_(cls, value: object) -> "Rating | None":
+        if not isinstance(value, str):
+            return
+
+        match value.lower():
+            case "g" | "general" | "s" | "safe":
+                return cls.GENERAL
+            case "sensitive":
+                return cls.SENSITIVE
+            case "q" | "questionable":
+                return cls.QUESTIONABLE
+            case "e" | "explicit":
+                return cls.EXPLICIT
+            case _:
+                return cls.GENERAL
+
 
 class TagCategory(IntEnum):
     """Tag categories."""
