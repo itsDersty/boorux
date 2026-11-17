@@ -1,7 +1,5 @@
-from typing import NotRequired
-
-from picture_api.core.queries.base import PoolDetailQuery
+from typing import NotRequired, TypedDict
 
 
-class MoebooruPoolDetailQuery(PoolDetailQuery):
+class MoebooruPoolDetailQuery(TypedDict):
     page: NotRequired[int]

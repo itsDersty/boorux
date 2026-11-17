@@ -87,10 +87,10 @@ class BaseMoebooruClient(BaseBooruClient):
         return [Pool.model_validate(pool) for pool in body]
 
     async def pool_get(
-        self, **query: Unpack[MoebooruPoolDetailQuery]
+        self, pool_id: int, **query: Unpack[MoebooruPoolDetailQuery]
     ) -> MoebooruPoolDetail:
         params = {
-            "id": query["id"],
+            "id": pool_id,
             "page": query.get("page"),
         }
 

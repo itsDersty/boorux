@@ -6,11 +6,7 @@ from picture_api.core.enums import Rating
 from picture_api.core.models.base import Comment
 from picture_api.core.models.danbooru import DanbooruPool, DanbooruPost, DanbooruTag
 from picture_api.core.queries.base import (
-    CommentDetailQuery,
-    PoolDetailQuery,
-    PostDetailQuery,
     PostQuery,
-    TagDetailQuery,
 )
 from picture_api.core.queries.danbooru import (
     DanbooruCommentQuery,
@@ -46,10 +42,8 @@ class BaseDanbooruClient(BaseBooruClient):
 
         return [DanbooruPost.model_validate(post) for post in body]
 
-    async def post_get(self, **query: Unpack[PostDetailQuery]) -> DanbooruPost:
-        response = await self.httpx_client.get(
-            f"{self.base_url}/posts/{query['id']}.json"
-        )
+    async def post_get(self, post_id: int) -> DanbooruPost:
+        response = await self.httpx_client.get(f"{self.base_url}/posts/{post_id}.json")
         response.raise_for_status()
         body = response.json()
         return DanbooruPost.model_validate(body)
@@ -79,9 +73,9 @@ class BaseDanbooruClient(BaseBooruClient):
 
         return [Comment.model_validate(comment) for comment in body]
 
-    async def comment_get(self, **query: Unpack[CommentDetailQuery]) -> Comment:
+    async def comment_get(self, comment_id: int) -> Comment:
         response = await self.httpx_client.get(
-            f"{self.base_url}/comments/{query['id']}.json"
+            f"{self.base_url}/comments/{comment_id}.json"
         )
         response.raise_for_status()
         body = response.json()
@@ -111,10 +105,8 @@ class BaseDanbooruClient(BaseBooruClient):
 
         return [DanbooruTag.model_validate(tag) for tag in body]
 
-    async def tag_get(self, **query: Unpack[TagDetailQuery]) -> DanbooruTag:
-        response = await self.httpx_client.get(
-            f"{self.base_url}/tags/{query['id']}.json"
-        )
+    async def tag_get(self, tag_id: int) -> DanbooruTag:
+        response = await self.httpx_client.get(f"{self.base_url}/tags/{tag_id}.json")
         response.raise_for_status()
         body = response.json()
         return DanbooruTag.model_validate(body)
@@ -141,13 +133,8 @@ class BaseDanbooruClient(BaseBooruClient):
 
         return [DanbooruPool.model_validate(pool) for pool in body]
 
-    async def pool_get(self, **query: Unpack[PoolDetailQuery]) -> DanbooruPool:
-        params = {}
-
-        response = await self.httpx_client.get(
-            f"{self.base_url}/pools/{query['id']}.json",
-            params=params,
-        )
+    async def pool_get(self, pool_id: int) -> DanbooruPool:
+        response = await self.httpx_client.get(f"{self.base_url}/pools/{pool_id}.json")
         response.raise_for_status()
         body = response.json()
 
