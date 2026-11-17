@@ -1,3 +1,4 @@
+from collections.abc import Sequence
 from typing import ClassVar, Unpack
 
 from picture_api.clients.base import BaseBooruClient
@@ -23,7 +24,7 @@ class BaseDanbooruClient(BaseBooruClient):
         Rating.EXPLICIT: "explicit",
     }
 
-    async def post_list(self, **query: Unpack[PostQuery]) -> list[DanbooruPost]:
+    async def post_list(self, **query: Unpack[PostQuery]) -> Sequence[DanbooruPost]:
         params = self._clean_params(
             {
                 "tags": self._build_tags(
@@ -46,7 +47,7 @@ class BaseDanbooruClient(BaseBooruClient):
 
     async def comment_list(
         self, **query: Unpack[DanbooruCommentQuery]
-    ) -> list[Comment]:
+    ) -> Sequence[Comment]:  # ty: ignore[incompatible-method-override]
         params = self._clean_params(
             {
                 "search[post_id]": query.get("post_id"),
@@ -69,7 +70,9 @@ class BaseDanbooruClient(BaseBooruClient):
 
         return [Comment.model_validate(comment) for comment in body]
 
-    async def tag_list(self, **query: Unpack[DanbooruTagQuery]) -> list[DanbooruTag]:
+    async def tag_list(
+        self, **query: Unpack[DanbooruTagQuery]
+    ) -> Sequence[DanbooruTag]:  # ty: ignore[incompatible-method-override]
 
         params = self._clean_params(
             {

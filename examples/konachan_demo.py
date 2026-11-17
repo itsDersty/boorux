@@ -10,7 +10,10 @@ from picture_api import Konachan
 download_path = Path.cwd() / ".temp" / "test_imgs_005"
 
 
-async def _download(client: AsyncClient, url: str, name: str):
+async def _download(client: AsyncClient, url: str | None, name: str):
+    if url is None:
+        print("URL is None, skipping", name, "...")
+        return
     response = await client.get(url)
     ext: str = (
         response.headers.get("Content-Type", "unknown/unknown")

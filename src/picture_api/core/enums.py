@@ -36,10 +36,3 @@ class TagCategory(IntEnum):
 
     META = 5
     """Technical metadata, image format, resolution, or commentary tags."""
-
-
-def a(x: TagCategory):
-    pass
-
-
-a(1)

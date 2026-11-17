@@ -1,4 +1,5 @@
 from abc import ABC, abstractmethod
+from collections.abc import Sequence
 from types import TracebackType
 from typing import Any, ClassVar, Self, Unpack
 
@@ -90,10 +91,12 @@ class BaseBooruClient(ABC):
         return {k: v for k, v in params.items() if v is not None}
 
     @abstractmethod
-    async def post_list(self, **query: Unpack[PostQuery]) -> list[Post]: ...
+    async def post_list(self, **query: Unpack[PostQuery]) -> Sequence[Post]: ...
 
     @abstractmethod
-    async def comment_list(self, **query: Unpack[CommentQuery]) -> list[Comment]: ...
+    async def comment_list(
+        self, **query: Unpack[CommentQuery]
+    ) -> Sequence[Comment]: ...
 
     @abstractmethod
-    async def tag_list(self, **query: Unpack[TagQuery]) -> list[Tag]: ...
+    async def tag_list(self, **query: Unpack[TagQuery]) -> Sequence[Tag]: ...

@@ -1,3 +1,4 @@
+from collections.abc import Sequence
 from typing import ClassVar, Unpack
 
 from picture_api.clients.base import BaseBooruClient
@@ -21,7 +22,7 @@ class BaseMoebooruClient(BaseBooruClient):
         Rating.EXPLICIT: "explicit",
     }
 
-    async def post_list(self, **query: Unpack[PostQuery]) -> list[MoebooruPost]:
+    async def post_list(self, **query: Unpack[PostQuery]) -> Sequence[MoebooruPost]:
         params = {
             "tags": self._build_tags(
                 tags=query.get("tags"), rating=query.get("rating")
@@ -50,7 +51,7 @@ class BaseMoebooruClient(BaseBooruClient):
 
         return [Comment.model_validate(comment) for comment in body]
 
-    async def tag_list(self, **query: Unpack[TagQuery]) -> list[MoebooruTag]:
+    async def tag_list(self, **query: Unpack[TagQuery]) -> Sequence[MoebooruTag]:
         params = {
             "id": query.get("id"),
             "limit": query.get("limit"),

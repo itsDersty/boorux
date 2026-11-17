@@ -10,7 +10,10 @@ from picture_api import Danbooru
 download_path = Path.cwd() / ".temp" / "danbooru_imgs_002"
 
 
-async def _download(client: AsyncClient, url: str, name: str, ext: str):
+async def _download(client: AsyncClient, url: str | None, name: str, ext: str):
+    if url is None:
+        print("URL is None, skipping", name, "...")
+        return
     response = await client.get(url)
 
     file = download_path / f"{name}.{ext}"
