@@ -3,8 +3,9 @@ from typing import ClassVar, Unpack
 
 from picture_api.clients.base import BaseBooruClient
 from picture_api.core.enums import Rating
-from picture_api.core.models.base import Comment, Pool
+from picture_api.core.models.base import Pool
 from picture_api.core.models.moebooru import (
+    MoebooruComment,
     MoebooruPoolDetail,
     MoebooruPost,
     MoebooruTag,
@@ -43,7 +44,9 @@ class BaseMoebooruClient(BaseBooruClient):
 
         return [MoebooruPost.model_validate(post) for post in body]
 
-    async def comment_list(self, **query: Unpack[CommentQuery]) -> list[Comment]:
+    async def comment_list(
+        self, **query: Unpack[CommentQuery]
+    ) -> Sequence[MoebooruComment]:
         params = {"post_id": query.get("post_id")}
 
         response = await self.httpx_client.get(
@@ -53,7 +56,7 @@ class BaseMoebooruClient(BaseBooruClient):
         response.raise_for_status()
         body = response.json()
 
-        return [Comment.model_validate(comment) for comment in body]
+        return [MoebooruComment.model_validate(comment) for comment in body]
 
     async def tag_list(self, **query: Unpack[TagQuery]) -> Sequence[MoebooruTag]:
         params = {
@@ -71,7 +74,7 @@ class BaseMoebooruClient(BaseBooruClient):
 
         return [MoebooruTag.model_validate(tag) for tag in body]
 
-    async def pool_list(self, **query: Unpack[PoolQuery]) -> list[Pool]:
+    async def pool_list(self, **query: Unpack[PoolQuery]) -> Sequence[Pool]:
         params = {
             "query": query.get("query"),
             "page": query.get("page"),

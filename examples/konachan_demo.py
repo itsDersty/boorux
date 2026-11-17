@@ -66,7 +66,7 @@ async def pools(konachan: Konachan):
 
 async def single_pool(konachan: Konachan):
     """Print some pool's data."""
-    pool = await konachan.pool_get(id=556)
+    pool = await konachan.pool_get(556)
     # it's the last pool that i got from list api, so don't mind it
     print(pool)
 

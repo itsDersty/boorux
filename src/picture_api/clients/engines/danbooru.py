@@ -4,7 +4,12 @@ from typing import ClassVar, Unpack
 from picture_api.clients.base import BaseBooruClient
 from picture_api.core.enums import Rating
 from picture_api.core.models.base import Comment
-from picture_api.core.models.danbooru import DanbooruPool, DanbooruPost, DanbooruTag
+from picture_api.core.models.danbooru import (
+    DanbooruComment,
+    DanbooruPool,
+    DanbooruPost,
+    DanbooruTag,
+)
 from picture_api.core.queries.base import (
     PostQuery,
 )
@@ -50,7 +55,7 @@ class BaseDanbooruClient(BaseBooruClient):
 
     async def comment_list(
         self, **query: Unpack[DanbooruCommentQuery]
-    ) -> Sequence[Comment]:  # ty: ignore[incompatible-method-override]
+    ) -> Sequence[DanbooruComment]:  # ty: ignore[incompatible-method-override]
         params = self._clean_params(
             {
                 "search[post_id]": query.get("post_id"),
@@ -71,7 +76,7 @@ class BaseDanbooruClient(BaseBooruClient):
         response.raise_for_status()
         body = response.json()
 
-        return [Comment.model_validate(comment) for comment in body]
+        return [DanbooruComment.model_validate(comment) for comment in body]
 
     async def comment_get(self, comment_id: int) -> Comment:
         response = await self.httpx_client.get(
@@ -111,7 +116,9 @@ class BaseDanbooruClient(BaseBooruClient):
         body = response.json()
         return DanbooruTag.model_validate(body)
 
-    async def pool_list(self, **query: Unpack[DanbooruPoolQuery]) -> list[DanbooruPool]:
+    async def pool_list(
+        self, **query: Unpack[DanbooruPoolQuery]
+    ) -> Sequence[DanbooruPool]:
         params = self._clean_params(
             {  # TODO: make it better
                 "search[name_contains]": query.get("name_contains"),

@@ -73,7 +73,6 @@ class Comment(BaseModel):
     id: int
     post_id: int
     body: str
-    creator: str | None = None
     creator_id: int
 
 

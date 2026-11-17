@@ -1,4 +1,5 @@
 import xml.etree.ElementTree as ET
+from collections.abc import Sequence
 from typing import ClassVar, Unpack
 
 from picture_api.clients.base import BaseBooruClient
@@ -25,7 +26,7 @@ class BaseGelbooruClient(BaseBooruClient):
         Rating.EXPLICIT: "explicit",
     }
 
-    async def post_list(self, **query: Unpack[PostQuery]) -> list[GelbooruPost]:
+    async def post_list(self, **query: Unpack[PostQuery]) -> Sequence[GelbooruPost]:
         params = {
             "page": "dapi",
             "s": "post",
@@ -49,7 +50,7 @@ class BaseGelbooruClient(BaseBooruClient):
 
         return [GelbooruPost.model_validate(item) for item in body]
 
-    async def comment_list(self, **query: Unpack[CommentQuery]) -> list[Comment]:
+    async def comment_list(self, **query: Unpack[CommentQuery]) -> Sequence[Comment]:
         params = {
             "page": "dapi",
             "s": "comment",
@@ -69,7 +70,7 @@ class BaseGelbooruClient(BaseBooruClient):
             for comment in body.findall("comment")
         ]
 
-    async def tag_list(self, **query: Unpack[TagQuery]) -> list[GelbooruTag]:
+    async def tag_list(self, **query: Unpack[TagQuery]) -> Sequence[GelbooruTag]:
         params = {
             "page": "dapi",
             "s": "tag",

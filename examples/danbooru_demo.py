@@ -39,7 +39,7 @@ async def comments(danbooru: Danbooru):
     comments = await danbooru.comment_list(post_id=1)  # first post always have comments
 
     for i, comment in enumerate(comments):
-        print(f"{comment.body} - id{comment.id} - by {comment.creator}")
+        print(f"{comment.body} - id{comment.id} - by id-{comment.creator_id}")
 
 
 async def tags(danbooru: Danbooru):
@@ -62,7 +62,7 @@ async def pools(danbooru: Danbooru):
 
 async def single_pool(danbooru: Danbooru):
     """Print some pool's data."""
-    pool = await danbooru.pool_get(id=4587)  # Very innocent and cute pool, i like it :D
+    pool = await danbooru.pool_get(4587)  # Very innocent and cute pool, i like it :D
     print(pool)
 
 
