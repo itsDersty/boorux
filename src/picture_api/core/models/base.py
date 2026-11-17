@@ -49,7 +49,7 @@ class Post(BaseModel):
         if not isinstance(raw_rating, str):
             return Rating.GENERAL
 
-        match raw_rating.lower():  # TODO: maybe move this to Rating's enum _missing_?
+        match raw_rating.lower():
             case "g" | "general" | "s" | "safe":
                 return Rating.GENERAL
             case "sensitive":
@@ -89,6 +89,3 @@ class Pool(BaseModel):
     id: int
     name: str
     description: str
-
-
-class PoolDetail(Pool): ...  # TODO: moebooru using it, i will move it

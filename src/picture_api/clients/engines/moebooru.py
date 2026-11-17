@@ -3,15 +3,19 @@ from typing import ClassVar, Unpack
 
 from picture_api.clients.base import BaseBooruClient
 from picture_api.core.enums import Rating
-from picture_api.core.models.base import Comment, Pool, PoolDetail
-from picture_api.core.models.moebooru import MoebooruPost, MoebooruTag
+from picture_api.core.models.base import Comment, Pool
+from picture_api.core.models.moebooru import (
+    MoebooruPoolDetail,
+    MoebooruPost,
+    MoebooruTag,
+)
 from picture_api.core.queries.base import (
     CommentQuery,
-    PoolDetailQuery,
     PoolQuery,
     PostQuery,
     TagQuery,
 )
+from picture_api.core.queries.moebooru import MoebooruPoolDetailQuery
 
 
 class BaseMoebooruClient(BaseBooruClient):
@@ -82,7 +86,9 @@ class BaseMoebooruClient(BaseBooruClient):
 
         return [Pool.model_validate(pool) for pool in body]
 
-    async def pool_get(self, **query: Unpack[PoolDetailQuery]) -> PoolDetail:
+    async def pool_get(
+        self, **query: Unpack[MoebooruPoolDetailQuery]
+    ) -> MoebooruPoolDetail:
         params = {
             "id": query["id"],
             "page": query.get("page"),
@@ -95,4 +101,4 @@ class BaseMoebooruClient(BaseBooruClient):
         response.raise_for_status()
         body = response.json()
 
-        return PoolDetail.model_validate(body)
+        return MoebooruPoolDetail.model_validate(body)
