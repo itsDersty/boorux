@@ -1,7 +1,11 @@
+from functools import cache
 from types import TracebackType
 from typing import Any, ClassVar, Self
+from xml.etree import ElementTree as ET
+from xml.etree.ElementTree import Element
 
-from httpx import AsyncClient
+from httpx import AsyncClient, Response
+from pydantic import TypeAdapter
 
 from picture_api.core.enums import Rating
 
@@ -20,6 +24,11 @@ MOCK_BROWSER_HEADERS = {
 }
 
 CORRECT_HEADER = {"User-Agent": "BooruX/0.1 (user #...)"}
+
+
+@cache
+def _get_adapter[T](model_type: type[T]) -> TypeAdapter[T]:
+    return TypeAdapter(model_type)
 
 
 class BaseBooruEngine:
@@ -49,7 +58,7 @@ class BaseBooruEngine:
             # where id is your Danbooru user ID.
             # Don't impersonate browsers or use the default header
             # of your library.
-            # TODO: but anyway my headers still works. I probably will change them later?
+            # NOTE: but anyway my headers still works. I probably will change them later?
         )
 
     async def __aenter__(self) -> Self:
@@ -81,3 +90,29 @@ class BaseBooruEngine:
 
     def _clean_params(self, params: dict[str, Any]) -> dict[str, Any]:
         return {k: v for k, v in params.items() if v is not None}
+
+    async def _get(self, url: str, *, params: dict[str, Any] | None = None) -> Response:
+        if not url.startswith("https://") and not url.startswith("http://"):
+            url = self.base_url + url
+        if params:
+            params: dict[str, Any] = self._clean_params(params)
+
+        response = await self.httpx_client.get(url, params=params)
+        response.raise_for_status()
+        return response
+
+    async def _get_json(self, url: str, *, params: dict[str, Any] | None = None) -> Any:
+        response = await self._get(url, params=params)
+        if not response.content:
+            return None
+        return response.json()
+
+    async def _get_xml(
+        self, url: str, *, params: dict[str, Any] | None = None
+    ) -> Element | None:
+        response = await self._get(url, params=params)
+        if not response.content:
+            return None
+        return ET.fromstring(response.content)
+
+    # TODO: JSON and XML get functions returns response.json() or ET.fromstring result objects. I think i can add pydantic validation in it?
