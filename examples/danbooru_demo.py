@@ -34,6 +34,22 @@ async def posts(danbooru: Danbooru):
         await _download(danbooru.httpx_client, post.file_url, name, post.file_ext)
 
 
+async def posts_display(danbooru: Danbooru):
+    """Display some posts."""
+    # same as posts() but without downloading. Halpful for api check
+    posts = await danbooru.post_list(limit=30, tags=["hakurei_reimu", "solo"])
+    # reimu pics, why not?
+
+    for i, post in enumerate(posts):
+        tags = ", ".join(post.tags)
+        print(f"""\
+Post #{post.id}
+Rating: {post.rating.upper()}
+Tags:({tags})
+URL: {post.file_url} 
+{"-" * 30}""")
+
+
 async def comments(danbooru: Danbooru):
     """Print some comments."""
     comments = await danbooru.comment_list(post_id=1)  # first post always have comments
@@ -76,6 +92,7 @@ Danbooru API Demo.
 
 Available functionionality:
 1. Download posts (post_list)
+11. Display posts (post_list)
 2. Show comments (comment_list)
 3. Show tags (tag_list)
 4. Show pools (pool_list)
@@ -92,6 +109,8 @@ To exit the script, CTRL+C or random input.
         match choice:
             case 1:
                 await posts(danbooru)
+            case 11:
+                await posts_display(danbooru)
             case 2:
                 await comments(danbooru)
             case 3:
