@@ -29,8 +29,9 @@ class DanbooruEngine(BaseBooruEngine):
     }
 
     async def post_list(self, **query: Unpack[PostQuery]) -> Sequence[DanbooruPost]:
-        data = await self._get_json(
+        return await self._get_json(
             "/posts.json",
+            model=Sequence[DanbooruPost],
             params={
                 "tags": self._build_tags(
                     tags=query.get("tags"), rating=query.get("rating")
@@ -40,18 +41,15 @@ class DanbooruEngine(BaseBooruEngine):
             },
         )
 
-        # TODO: validation inside generators is slower than TypeAdapter() thing
-        return [DanbooruPost.model_validate(post) for post in data]
-
     async def post_get(self, post_id: int) -> DanbooruPost:
-        data = await self._get_json(f"/posts/{post_id}.json")
-        return DanbooruPost.model_validate(data)
+        return await self._get_json(f"/posts/{post_id}.json", model=DanbooruPost)
 
     async def comment_list(
         self, **query: Unpack[DanbooruCommentQuery]
     ) -> Sequence[DanbooruComment]:
-        data = await self._get_json(
+        return await self._get_json(
             "/comments.json",
+            model=Sequence[DanbooruComment],
             params={
                 "search[post_id]": query.get("post_id"),
                 "search[score]": query.get("score"),
@@ -64,18 +62,15 @@ class DanbooruEngine(BaseBooruEngine):
             },
         )
 
-        return [DanbooruComment.model_validate(comment) for comment in data]
-
     async def comment_get(self, comment_id: int) -> Comment:
-        data = await self._get_json(f"/comments/{comment_id}.json")
-        return Comment.model_validate(data)
+        return await self._get_json(f"/comments/{comment_id}.json", model=Comment)
 
     async def tag_list(
         self, **query: Unpack[DanbooruTagQuery]
     ) -> Sequence[DanbooruTag]:
-
-        data = await self._get_json(
+        return await self._get_json(
             "/tags.json",
+            model=Sequence[DanbooruTag],
             params={
                 "search[id]": query.get("id"),
                 "limit": query.get("limit"),
@@ -88,17 +83,15 @@ class DanbooruEngine(BaseBooruEngine):
             },
         )
 
-        return [DanbooruTag.model_validate(tag) for tag in data]
-
     async def tag_get(self, tag_id: int) -> DanbooruTag:
-        data = await self._get_json(f"/tags/{tag_id}.json")
-        return DanbooruTag.model_validate(data)
+        return await self._get_json(f"/tags/{tag_id}.json", model=DanbooruTag)
 
     async def pool_list(
         self, **query: Unpack[DanbooruPoolQuery]
     ) -> Sequence[DanbooruPool]:
-        data = await self._get_json(
+        return await self._get_json(
             "/pools.json",
+            model=Sequence[DanbooruPool],
             params={
                 "search[name_contains]": query.get("name_contains"),
                 "page": query.get("page"),
@@ -110,8 +103,5 @@ class DanbooruEngine(BaseBooruEngine):
             },
         )
 
-        return [DanbooruPool.model_validate(pool) for pool in data]
-
     async def pool_get(self, pool_id: int) -> DanbooruPool:
-        data = await self._get_json(f"/pools/{pool_id}.json")
-        return DanbooruPool.model_validate(data)
+        return await self._get_json(f"/pools/{pool_id}.json", model=DanbooruPool)

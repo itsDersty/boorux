@@ -1,11 +1,11 @@
+import typing
+from collections.abc import Sequence
 from functools import cache
 from types import TracebackType
-from typing import Any, ClassVar, Self
-from xml.etree import ElementTree as ET
-from xml.etree.ElementTree import Element
+from typing import Any, ClassVar, Self, overload
 
 from httpx import AsyncClient, Response
-from pydantic import TypeAdapter
+from pydantic import BaseModel, TypeAdapter
 
 from picture_api.core.enums import Rating
 
@@ -92,7 +92,7 @@ class BaseBooruEngine:
         return {k: v for k, v in params.items() if v is not None}
 
     async def _get(self, url: str, *, params: dict[str, Any] | None = None) -> Response:
-        if not url.startswith("https://") and not url.startswith("http://"):
+        if not url.startswith(("https://", "http://")):
             url = self.base_url + url
         if params:
             params: dict[str, Any] = self._clean_params(params)
@@ -101,18 +101,70 @@ class BaseBooruEngine:
         response.raise_for_status()
         return response
 
-    async def _get_json(self, url: str, *, params: dict[str, Any] | None = None) -> Any:
+    @overload
+    async def _get_json[T: BaseModel | Sequence[BaseModel]](
+        self, url: str, *, params: dict[str, Any] | None = None, model: type[T]
+    ) -> T: ...
+
+    @overload
+    async def _get_json(
+        self, url: str, *, params: dict[str, Any] | None = None
+    ) -> Any: ...
+
+    async def _get_json[T: BaseModel | Sequence[BaseModel]](
+        self,
+        url: str,
+        *,
+        params: dict[str, Any] | None = None,
+        model: type[T] | None = None,
+    ) -> Any:
         response = await self._get(url, params=params)
         if not response.content:
-            return None
+            if not model:
+                return None
+
+            origin = typing.get_origin(model)
+            if origin and issubclass(origin, Sequence):
+                return []
+            raise ValueError(f"Empty response for expected model {model}")
+
+        if model:
+            adapter: TypeAdapter[T] = _get_adapter(model)
+            return adapter.validate_json(response.content)
         return response.json()
 
+    """
+    @overload
+    async def _get_xml[T: BaseModel | Sequence[BaseModel]](
+        self,
+        url: str,
+        *,
+        params: dict[str, Any] | None = None,
+        model: type[T],
+    ) -> T | None: ...
+
+    @overload
     async def _get_xml(
-        self, url: str, *, params: dict[str, Any] | None = None
-    ) -> Element | None:
+        self,
+        url: str,
+        *,
+        params: dict[str, Any] | None = None,
+    ) -> Element | None: ...
+
+    @deprecated("This function doesn't work.")
+    async def _get_xml[T: BaseModel | Sequence[BaseModel]](
+        self,
+        url: str,
+        *,
+        params: dict[str, Any] | None = None,
+        model: type[T] | None = None,
+    ) -> T | Element | None:  # TODO: THIS FUNCTION DOESNT WORK!
         response = await self._get(url, params=params)
         if not response.content:
             return None
-        return ET.fromstring(response.content)
 
-    # TODO: JSON and XML get functions returns response.json() or ET.fromstring result objects. I think i can add pydantic validation in it?
+        if model:
+            adapter: TypeAdapter[T] = _get_adapter(model)
+            return adapter.validate_json(response.content)
+        return ET.fromstring(response.content)
+    """

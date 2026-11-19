@@ -4,3 +4,4 @@ from .core.enums import Rating
 
 __all__ = ["Rating"] + list(sites_all)
 # TODO: Idk what will be library's name. I guess 'boorux', 'booru-api'
+# TODO: add select = ["ALL"] in pyproject.toml
