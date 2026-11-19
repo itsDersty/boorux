@@ -40,6 +40,23 @@ async def posts(konachan: Konachan):
         await _download(konachan.httpx_client, post.file_url, name)
 
 
+async def posts_display(konachan: Konachan):
+    """Display some posts."""
+    # same as posts() but without downloading. Halpful for api check
+    posts = await konachan.post_list(limit=30, tags=["hakurei_reimu"])
+    # reimu pics, why not?
+
+    for i, post in enumerate(posts):
+        tags = ", ".join(post.tags)
+        print(f"""\
+Post #{post.id}
+Rating: {post.rating.upper()}
+Tags:({tags})
+Date: {post.updated_at}
+URL: {post.file_url} 
+{"-" * 30}""")
+
+
 async def comments(konachan: Konachan):
     """Print some comments."""
     comments = await konachan.comment_list(post_id=1)  # first post always have comments
@@ -71,42 +88,67 @@ async def single_pool(konachan: Konachan):
     print(pool)
 
 
-async def main():
-    async with Konachan() as konachan:
-        try:
-            choice = int(
-                input(
-                    """\
+def switch_base_url(konachan: Konachan, base_url: str):
+    """Switch base URL."""
+    print(f"Switching base URL: {konachan.base_url} -> {base_url}")
+    konachan.base_url = base_url
+
+
+def print_help():
+    print("""\
 Konachan API Demo.
 
 Available functionionality:
 1. Download posts (post_list)
+11. Display posts (post_list)
 2. Show comments (comment_list)
 3. Show tags (tag_list)
 4. Show pools (pool_list)
 5. Show pool's data (pool_get)
 
-To choose the option, type a number.
-To exit the script, CTRL+C or random input.
-> """
-                )
-            )
-        except ValueError:
-            return
+help: show this text
+exit: leave this script
+com: switch base URL to https://konachan.com (primary domain)
+net: switch base URL to https://konachan.net (SFW mirror)
 
-        match choice:
-            case 1:
-                await posts(konachan)
-            case 2:
-                await comments(konachan)
-            case 3:
-                await tags(konachan)
-            case 4:
-                await pools(konachan)
-            case 5:
-                await single_pool(konachan)
-            case _:
+To choose the option, type a function name.
+To exit the script, CTRL+C or 'exit' command""")
+
+
+async def main():
+    print_help()
+
+    async with Konachan() as konachan:
+        while True:
+            try:
+                choice = input("> ")
+            except ValueError:
                 return
+
+            match choice:
+                case "1":
+                    await posts(konachan)
+                case "11":
+                    await posts_display(konachan)
+                case "2":
+                    await comments(konachan)
+                case "3":
+                    await tags(konachan)
+                case "4":
+                    await pools(konachan)
+                case "5":
+                    await single_pool(konachan)
+                case "help":
+                    print_help()
+                case "exit":
+                    return
+                case "com":
+                    switch_base_url(konachan, "https://konachan.com")
+                case "net":
+                    switch_base_url(konachan, "https://konachan.net")
+                case _:
+                    print("Incorrect command.")
+                    continue
 
 
 if __name__ == "__main__":

@@ -20,7 +20,7 @@ TagList = Annotated[list[str], BeforeValidator(_split_tags)]
 class Post(BaseModel):
     id: int
     file_url: str | None = None
-    updated_at: datetime
+    updated_at: datetime | None
 
     preview_url: str | None = Field(
         default=None, validation_alias=AliasChoices("preview_url", "preview_file_url")
@@ -42,27 +42,9 @@ class Post(BaseModel):
     @field_validator("score", mode="before")
     @classmethod
     def _validate_score(cls, raw_score: Any):
-        if raw_score is None:
+        if raw_score in (None, ""):
             return 0
         return raw_score
-
-    @field_validator("rating", mode="before")
-    @classmethod
-    def _validate_rating(cls, raw_rating: Any) -> Rating:
-        if not isinstance(raw_rating, str):
-            return Rating.GENERAL
-
-        match raw_rating.lower():
-            case "g" | "general" | "s" | "safe":
-                return Rating.GENERAL
-            case "sensitive":
-                return Rating.SENSITIVE
-            case "q" | "questionable":
-                return Rating.QUESTIONABLE
-            case "e" | "explicit":
-                return Rating.EXPLICIT
-            case _:
-                return Rating.GENERAL
 
     @field_validator("parent_id", mode="before")
     @classmethod
@@ -88,6 +70,8 @@ class Tag(BaseModel):
 
 
 class Pool(BaseModel):
+    created_at: datetime
+    updated_at: datetime
     id: int
     name: str
     description: str

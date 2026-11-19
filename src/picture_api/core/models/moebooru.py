@@ -1,11 +1,12 @@
 from datetime import datetime
+from typing import Any
 
-from pydantic import AliasChoices, Field, computed_field
+from pydantic import AliasChoices, Field, computed_field, field_validator
 
 from picture_api.core.models.base import Comment, Pool, Post, Tag
 
 
-class MoebooruPost(Post):
+class MoebooruPoolPost(Post):
     created_at: datetime
     change: int
 
@@ -16,7 +17,6 @@ class MoebooruPost(Post):
     approver_id: int | None = None
 
     file_size: int
-    file_ext: str
 
     preview_width: int
     preview_height: int
@@ -35,14 +35,24 @@ class MoebooruPost(Post):
     status: str
     has_children: bool
     is_shown_in_index: bool
-    is_pending: bool
     is_held: bool
-    is_rating_locked: bool
-    is_note_locked: bool
 
     last_noted_at: datetime | None = None
     last_commented_at: datetime | None = None
-    # TODO: maybe add None validation when value=0? For both
+
+    @field_validator("last_noted_at", "last_commented_at", mode="before")
+    @classmethod
+    def _validate_zero_timestamp(cls, v: Any) -> Any:
+        if v in (0, "0", ""):
+            return None
+        return v
+
+
+class MoebooruPost(MoebooruPoolPost):
+    file_ext: str  # TODO: file_ext can be moved to Base post schema, just computing it from file_url
+    is_pending: bool
+    is_rating_locked: bool
+    is_note_locked: bool
 
 
 class MoebooruComment(Comment):
@@ -53,8 +63,14 @@ class MoebooruTag(Tag):
     ambiguous: bool = False
 
 
+class MoebooruPool(Pool):
+    user_id: int
+    is_public: bool
+    post_count: int
+
+
 class MoebooruPoolDetail(Pool):
-    posts: list[MoebooruPost] = Field(default_factory=list)
+    posts: list[MoebooruPoolPost] = Field(default_factory=list)
 
     @computed_field
     @property

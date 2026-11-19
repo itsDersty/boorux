@@ -70,7 +70,7 @@ class BaseBooruEngine:
         self._owns_client = httpx_client is None
         self.httpx_client = httpx_client or AsyncClient(
             http2=True,
-            headers=CORRECT_HEADER,  # TODO: let's try out correct header
+            headers=MOCK_BROWSER_HEADERS,  # TODO: let's try out correct header
             # FINALLYYYY I GOT RID OF 304s. All i needed is http2 and my browser's user-agent. idk how long it would work but let's find out
             # upd: nah, but with another headers its fine i guess? I think it will stop working after some time again. I tried httpx-curl-cffi before but it didn't worked
             # upd2: I noticed that danbooru api requires custom header for api
@@ -140,6 +140,9 @@ class BaseBooruEngine:
         model: type[T] | None = None,
     ) -> Any:
         response = await self._get(url, params=params)
+
+        print("URL", response.url)
+        print("Raw", response.text)
         if not response.content:
             if not model:
                 return None
@@ -179,8 +182,6 @@ class BaseBooruEngine:
         model: type[T] | None = None,
     ) -> Any:
         response = await self._get(url, params=params)
-
-        print("Raw", response.text)
         origin = typing.get_origin(model) if model else None
         is_sequence = origin is not None and issubclass(origin, Sequence)
 

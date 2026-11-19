@@ -89,7 +89,7 @@ class DanbooruPost(Post):
         # 's' stands for Sensitive, not 'safe' here
         if isinstance(raw_rating, str) and raw_rating.lower() == "s":
             return Rating.SENSITIVE
-        return super()._validate_rating(raw_rating)
+        return raw_rating
 
 
 class DanbooruComment(Comment):
@@ -113,8 +113,6 @@ class DanbooruTag(Tag):
 
 
 class DanbooruPool(Pool):
-    created_at: datetime
-    updated_at: datetime
     is_active: bool
     is_deleted: bool
 
