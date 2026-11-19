@@ -34,6 +34,7 @@ class DanbooruMediaAsset(BaseModel):
 
 class DanbooruPost(Post):
     created_at: datetime
+    updated_at: datetime
     uploader_id: int
     # TODO: make uploader_name field. It will grab id from additional field uploader (user type) by &only=... query
     approver_id: int | None = None

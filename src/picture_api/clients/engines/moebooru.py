@@ -3,9 +3,9 @@ from typing import ClassVar, Unpack
 
 from picture_api.clients.engines.base import BaseBooruEngine
 from picture_api.core.enums import Rating
-from picture_api.core.models.base import Pool
 from picture_api.core.models.moebooru import (
     MoebooruComment,
+    MoebooruPool,
     MoebooruPoolDetail,
     MoebooruPost,
     MoebooruTag,
@@ -61,10 +61,10 @@ class MoebooruEngine(BaseBooruEngine):
             },
         )
 
-    async def pool_list(self, **query: Unpack[PoolQuery]) -> Sequence[Pool]:
+    async def pool_list(self, **query: Unpack[PoolQuery]) -> Sequence[MoebooruPool]:
         return await self._get_json(
             "/pool.json",
-            model=Sequence[Pool],
+            model=Sequence[MoebooruPool],
             params={
                 "query": query.get("name_contains"),
                 "page": query.get("page"),

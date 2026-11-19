@@ -49,6 +49,7 @@ class MoebooruPoolPost(Post):
 
 
 class MoebooruPost(MoebooruPoolPost):
+    updated_at: datetime
     file_ext: str  # TODO: file_ext can be moved to Base post schema, just computing it from file_url
     is_pending: bool
     is_rating_locked: bool
@@ -69,7 +70,7 @@ class MoebooruPool(Pool):
     post_count: int
 
 
-class MoebooruPoolDetail(Pool):
+class MoebooruPoolDetail(MoebooruPool):
     posts: list[MoebooruPoolPost] = Field(default_factory=list)
 
     @computed_field

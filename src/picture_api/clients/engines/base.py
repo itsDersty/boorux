@@ -140,9 +140,6 @@ class BaseBooruEngine:
         model: type[T] | None = None,
     ) -> Any:
         response = await self._get(url, params=params)
-
-        print("URL", response.url)
-        print("Raw", response.text)
         if not response.content:
             if not model:
                 return None

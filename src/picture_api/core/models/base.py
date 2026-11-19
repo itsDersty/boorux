@@ -20,7 +20,6 @@ TagList = Annotated[list[str], BeforeValidator(_split_tags)]
 class Post(BaseModel):
     id: int
     file_url: str | None = None
-    updated_at: datetime | None
 
     preview_url: str | None = Field(
         default=None, validation_alias=AliasChoices("preview_url", "preview_file_url")
@@ -36,6 +35,7 @@ class Post(BaseModel):
         validation_alias=AliasChoices("tags", "tag_string"), default_factory=list
     )
     md5: str | None = Field(default=None, validation_alias=AliasChoices("md5", "hash"))
+    # can be moved to engines? Maybe some booru engines doesn't support md5? Anyway i will keep it here for now
     source: str | None = None
     parent_id: int | None = None
 
