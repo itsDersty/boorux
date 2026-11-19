@@ -3,6 +3,8 @@ from collections.abc import Sequence
 from functools import cache
 from types import TracebackType
 from typing import Any, ClassVar, Self, overload
+from xml.etree import ElementTree as ET
+from xml.etree.ElementTree import Element
 
 from httpx import AsyncClient, Response
 from pydantic import BaseModel, TypeAdapter
@@ -29,6 +31,25 @@ CORRECT_HEADER = {"User-Agent": "BooruX/0.1 (user #...)"}
 @cache
 def _get_adapter[T](model_type: type[T]) -> TypeAdapter[T]:
     return TypeAdapter(model_type)
+
+
+def _xml_to_dict(element: Element) -> dict[str, Any]:
+    data: dict[str, Any] = dict(element.attrib)
+    for child in element:
+        if len(child) == 0 and not child.attrib:
+            value: Any = child.text
+        else:
+            value = _xml_to_dict(child)
+
+        if child.tag in data:
+            existing = data[child.tag]
+            if isinstance(existing, list):
+                existing.append(value)
+            else:
+                data[child.tag] = [existing, value]
+        else:
+            data[child.tag] = value
+    return data
 
 
 class BaseBooruEngine:
@@ -133,7 +154,6 @@ class BaseBooruEngine:
             return adapter.validate_json(response.content)
         return response.json()
 
-    """
     @overload
     async def _get_xml[T: BaseModel | Sequence[BaseModel]](
         self,
@@ -141,7 +161,7 @@ class BaseBooruEngine:
         *,
         params: dict[str, Any] | None = None,
         model: type[T],
-    ) -> T | None: ...
+    ) -> T: ...
 
     @overload
     async def _get_xml(
@@ -151,20 +171,34 @@ class BaseBooruEngine:
         params: dict[str, Any] | None = None,
     ) -> Element | None: ...
 
-    @deprecated("This function doesn't work.")
     async def _get_xml[T: BaseModel | Sequence[BaseModel]](
         self,
         url: str,
         *,
         params: dict[str, Any] | None = None,
         model: type[T] | None = None,
-    ) -> T | Element | None:  # TODO: THIS FUNCTION DOESNT WORK!
+    ) -> Any:
         response = await self._get(url, params=params)
-        if not response.content:
-            return None
 
-        if model:
-            adapter: TypeAdapter[T] = _get_adapter(model)
-            return adapter.validate_json(response.content)
-        return ET.fromstring(response.content)
-    """
+        print("Raw", response.text)
+        origin = typing.get_origin(model) if model else None
+        is_sequence = origin is not None and issubclass(origin, Sequence)
+
+        if not response.content.strip():
+            if model is None:
+                return None
+            if is_sequence:
+                return []
+            raise ValueError(f"Empty response for expected model {model}")
+
+        root = ET.fromstring(response.content)
+        if model is None:
+            return root
+
+        payload: Any = (
+            [_xml_to_dict(child) for child in root]
+            if is_sequence
+            else _xml_to_dict(root)
+        )
+        adapter: TypeAdapter[T] = _get_adapter(model)
+        return adapter.validate_python(payload)

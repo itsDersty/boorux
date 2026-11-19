@@ -1,4 +1,3 @@
-import xml.etree.ElementTree as ET
 from collections.abc import Sequence
 from typing import ClassVar, Unpack
 
@@ -24,65 +23,45 @@ class GelbooruEngine(BaseBooruEngine):
     }
 
     async def post_list(self, **query: Unpack[PostQuery]) -> Sequence[GelbooruPost]:
-        params = {
-            "page": "dapi",
-            "s": "post",
-            "q": "index",
-            "json": 1,
-            "tags": self._build_tags(
-                tags=query.get("tags"), rating=query.get("rating")
-            ),
-            "limit": query.get("limit"),
-            "pid": query.get("page", 1) - 1,
-        }
-
-        response = await self.httpx_client.get(
-            f"{self.base_url}/index.php",
-            params=params,
+        return await self._get_json(
+            "/index.php",
+            model=Sequence[GelbooruPost],
+            params={
+                "page": "dapi",
+                "s": "post",
+                "q": "index",
+                "json": 1,
+                "tags": self._build_tags(
+                    tags=query.get("tags"), rating=query.get("rating")
+                ),
+                "limit": query.get("limit"),
+                "pid": query.get("page", 1) - 1,
+            },
         )
-        response.raise_for_status()
-        if not response.content:
-            return []
-        body = response.json()
-
-        return [GelbooruPost.model_validate(item) for item in body]
 
     async def comment_list(
         self, **query: Unpack[CommentQuery]
     ) -> Sequence[GelbooruComment]:
-        params = {
-            "page": "dapi",
-            "s": "comment",
-            "q": "index",
-            "post_id": query.get("post_id"),
-        }
-
-        response = await self.httpx_client.get(
-            f"{self.base_url}/index.php",
-            params=params,
+        return await self._get_xml(
+            "/index.php",
+            model=Sequence[GelbooruComment],
+            params={
+                "page": "dapi",
+                "s": "comment",
+                "q": "index",
+                "post_id": query.get("post_id"),
+            },
         )
-        response.raise_for_status()
-        body = ET.fromstring(response.content)
-
-        return [
-            GelbooruComment.model_validate(comment.attrib)
-            for comment in body.findall("comment")
-        ]
 
     async def tag_list(self, **query: Unpack[TagQuery]) -> Sequence[GelbooruTag]:
-        params = {
-            "page": "dapi",
-            "s": "tag",
-            "q": "index",
-            "id": query.get("id"),
-            "limit": query.get("limit"),
-        }
-
-        response = await self.httpx_client.get(
-            f"{self.base_url}/index.php",
-            params=params,
+        return await self._get_xml(
+            "/index.php",
+            model=Sequence[GelbooruTag],
+            params={
+                "page": "dapi",
+                "s": "tag",
+                "q": "index",
+                "id": query.get("id"),
+                "limit": query.get("limit"),
+            },
         )
-        response.raise_for_status()
-        body = ET.fromstring(response.content)
-
-        return [GelbooruTag.model_validate(tag.attrib) for tag in body.findall("tag")]
