@@ -1,8 +1,8 @@
 from datetime import date
 from typing import Literal, NotRequired
 
-from picture_api.core.enums import TagCategory
-from picture_api.core.queries.base import (
+from boorux.core.enums import TagCategory
+from boorux.core.queries.base import (
     CommentQuery,
     PoolQuery,
     PostQuery,

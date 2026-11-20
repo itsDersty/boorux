@@ -1,4 +1,4 @@
-from picture_api.clients.engines.moebooru import MoebooruEngine
+from boorux.clients.engines.moebooru import MoebooruEngine
 
 
 class Sakugabooru(MoebooruEngine):

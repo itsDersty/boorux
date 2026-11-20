@@ -1,10 +1,10 @@
 from collections.abc import Sequence
 from typing import ClassVar, Unpack
 
-from picture_api.clients.engines.base import BaseBooruEngine
-from picture_api.core.enums import Rating
-from picture_api.core.models.gelbooru import GelbooruComment, GelbooruPost, GelbooruTag
-from picture_api.core.queries.base import (
+from boorux.clients.engines.base import BaseBooruEngine
+from boorux.core.enums import Rating
+from boorux.core.models.gelbooru import GelbooruComment, GelbooruPost, GelbooruTag
+from boorux.core.queries.base import (
     CommentQuery,
     PostQuery,
     TagQuery,

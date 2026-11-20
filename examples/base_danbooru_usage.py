@@ -1,7 +1,7 @@
 import asyncio
 
-from picture_api import Danbooru
-from picture_api.core.enums import Rating
+from boorux import Danbooru
+from boorux.core.enums import Rating
 
 
 async def main():

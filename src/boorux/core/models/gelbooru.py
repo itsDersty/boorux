@@ -2,7 +2,7 @@ from datetime import datetime
 
 from pydantic import AliasChoices, Field
 
-from picture_api.core.models.base import Comment, Post, Tag
+from boorux.core.models.base import Comment, Post, Tag
 
 
 class GelbooruPost(Post):

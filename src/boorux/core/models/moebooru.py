@@ -3,7 +3,7 @@ from typing import Any
 
 from pydantic import AliasChoices, Field, computed_field, field_validator
 
-from picture_api.core.models.base import Comment, Pool, Post, Tag
+from boorux.core.models.base import Comment, Pool, Post, Tag
 
 
 class MoebooruPoolPost(Post):

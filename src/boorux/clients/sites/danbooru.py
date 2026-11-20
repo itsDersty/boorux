@@ -1,4 +1,4 @@
-from picture_api.clients.engines.danbooru import DanbooruEngine
+from boorux.clients.engines.danbooru import DanbooruEngine
 
 
 class Danbooru(DanbooruEngine):

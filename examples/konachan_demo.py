@@ -5,7 +5,7 @@ from pathlib import Path
 
 from httpx import AsyncClient
 
-from picture_api import Konachan
+from boorux import Konachan
 
 download_path = Path.cwd() / ".temp" / "test_imgs_005"
 

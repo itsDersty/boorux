@@ -5,7 +5,7 @@ from pathlib import Path
 
 from httpx import AsyncClient
 
-from picture_api import Danbooru
+from boorux import Danbooru
 
 download_path = Path.cwd() / ".temp" / "danbooru_imgs_002"
 

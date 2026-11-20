@@ -3,7 +3,7 @@ from typing import Annotated, Any
 
 from pydantic import AliasChoices, BaseModel, BeforeValidator, Field, field_validator
 
-from picture_api.core.enums import Rating, TagCategory
+from boorux.core.enums import Rating, TagCategory
 
 
 def _split_tags(raw_tags: Any) -> list[str]:

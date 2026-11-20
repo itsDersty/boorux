@@ -1,6 +1,6 @@
 from typing import NotRequired, TypedDict
 
-from picture_api.core.enums import Rating
+from boorux.core.enums import Rating
 
 
 class PostQuery(TypedDict):

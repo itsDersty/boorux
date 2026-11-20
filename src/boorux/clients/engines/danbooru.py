@@ -1,15 +1,15 @@
 from collections.abc import Sequence
 from typing import ClassVar, Unpack
 
-from picture_api.clients.engines.base import BaseBooruEngine
-from picture_api.core.enums import Rating
-from picture_api.core.models.danbooru import (
+from boorux.clients.engines.base import BaseBooruEngine
+from boorux.core.enums import Rating
+from boorux.core.models.danbooru import (
     DanbooruComment,
     DanbooruPool,
     DanbooruPost,
     DanbooruTag,
 )
-from picture_api.core.queries.danbooru import (
+from boorux.core.queries.danbooru import (
     DanbooruCommentQuery,
     DanbooruPoolQuery,
     DanbooruPostQuery,

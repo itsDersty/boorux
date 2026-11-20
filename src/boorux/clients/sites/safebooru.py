@@ -1,4 +1,4 @@
-from picture_api.clients.engines.gelbooru import GelbooruEngine
+from boorux.clients.engines.gelbooru import GelbooruEngine
 
 
 class Safebooru(GelbooruEngine):

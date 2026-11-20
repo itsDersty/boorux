@@ -1,8 +1,8 @@
 from collections.abc import Sequence
 from typing import Protocol, Unpack, runtime_checkable
 
-from picture_api.core.models.base import Comment, Pool, Post, Tag
-from picture_api.core.queries.base import CommentQuery, PoolQuery, PostQuery, TagQuery
+from boorux.core.models.base import Comment, Pool, Post, Tag
+from boorux.core.queries.base import CommentQuery, PoolQuery, PostQuery, TagQuery
 
 
 @runtime_checkable

@@ -3,8 +3,8 @@ from typing import Any
 
 from pydantic import BaseModel, Field, field_validator
 
-from picture_api.core.enums import Rating
-from picture_api.core.models.base import Comment, Pool, Post, Tag, TagList
+from boorux.core.enums import Rating
+from boorux.core.models.base import Comment, Pool, Post, Tag, TagList
 
 
 class DanbooruMediaVariant(BaseModel):
