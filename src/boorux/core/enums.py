@@ -19,7 +19,7 @@ class Rating(StrEnum):
     @classmethod
     def _missing_(cls, value: object) -> "Rating | None":
         if not isinstance(value, str):
-            return
+            return None
 
         match value.lower():
             case "g" | "general" | "s" | "safe":

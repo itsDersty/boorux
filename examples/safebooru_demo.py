@@ -1,6 +1,7 @@
 """Safebooru API demo."""
 
 import asyncio
+import contextlib
 from pathlib import Path
 
 from httpx import AsyncClient
@@ -10,13 +11,14 @@ from boorux import Safebooru
 download_path = Path.cwd() / ".temp" / "safebooru_imgs_001"
 
 
-async def _download(client: AsyncClient, url: str | None, name: str):
+async def _download(client: AsyncClient, url: str | None, name: str) -> None:
     if url is None:
         print("URL is None, skipping", name, "...")
         return
     response = await client.get(url)
     ext: str = (
-        response.headers.get("Content-Type", "unknown/unknown")
+        response.headers
+        .get("Content-Type", "unknown/unknown")
         .split("/")[1]
         .split(";")[0]
         # some hack to get file extension from "image/jpeg; encoding: UTF-8"
@@ -26,7 +28,7 @@ async def _download(client: AsyncClient, url: str | None, name: str):
     file.write_bytes(response.content)
 
 
-async def posts(safebooru: Safebooru):
+async def posts(safebooru: Safebooru) -> None:
     """Download some posts to download_path."""
     download_path.mkdir(parents=True, exist_ok=True)
 
@@ -40,46 +42,46 @@ async def posts(safebooru: Safebooru):
         await _download(safebooru.httpx_client, post.file_url, name)
 
 
-async def posts_display(safebooru: Safebooru):
+async def posts_display(safebooru: Safebooru) -> None:
     """Display some posts."""
     # same as posts() but without downloading. Halpful for api check
     posts = await safebooru.post_list(limit=30, tags=["hakurei_reimu", "solo"])
     # reimu pics, why not?
 
-    for i, post in enumerate(posts):
+    for post in posts:
         tags = ", ".join(post.tags)
         print(f"""\
 Post #{post.id}
 Rating: {post.rating.upper()}
 Tags:({tags})
 Date: {post.updated_at}
-URL: {post.file_url} 
+URL: {post.file_url}
 {"-" * 30}""")
 
 
-async def comments(safebooru: Safebooru):
+async def comments(safebooru: Safebooru) -> None:
     """Print some comments."""
     comments = await safebooru.comment_list(
         post_id=1
     )  # first post always have comments
 
-    for i, comment in enumerate(comments):
+    for comment in comments:
         print(f"{comment.body} - id{comment.id} - by {comment.creator_name}")
 
 
-async def tags(safebooru: Safebooru):
+async def tags(safebooru: Safebooru) -> None:
     """Print some tags."""
     tags = await safebooru.tag_list(limit=5)  # idk why it returns random tags
 
-    for i, tag in enumerate(tags):
+    for tag in tags:
         print(f"{tag.name} - id{tag.id} - count {tag.post_count}")
 
 
-async def main():
+async def main() -> None:
     async with Safebooru() as safebooru:
         try:
             choice = int(
-                input(
+                input(  # ruff: ignore[blocking-input-in-async-function]
                     """\
 Safebooru API Demo.
 
@@ -111,7 +113,5 @@ To exit the script, CTRL+C or random input.
 
 
 if __name__ == "__main__":
-    try:
+    with contextlib.suppress(KeyboardInterrupt):
         asyncio.run(main())
-    except KeyboardInterrupt:
-        pass

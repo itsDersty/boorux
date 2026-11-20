@@ -22,5 +22,52 @@ dev = [
     "ty>=0.0.104",
 ]
 
+[tool.ruff]
+preview = true
+
 [tool.ruff.lint]
-ignore = ["EXE002"]
+select = ["ALL"]
+ignore = [
+    "missing-trailing-comma",
+    "single-line-implicit-string-concatenation",
+    "shebang-missing-executable-file", # this project located on my NTFS partition, that's why files have execution rights
+
+    "missing-copyright-notice",
+    "undocumented-public-module",
+    "undocumented-public-package",
+    "undocumented-magic-method",
+    "undocumented-public-init",
+    "raw-string-in-exception",
+    "f-string-in-exception",
+    "raise-vanilla-args",
+    "missing-todo-author",
+    "missing-todo-link",
+    "line-contains-todo",
+
+    "any-type",
+    "suspicious-xml-etree-import",
+    "suspicious-xml-element-tree-usage",
+
+    # TODO: maybe i should fix it really?
+    "line-too-long",
+
+    # NO DOCSTRING
+    "undocumented-public-class",
+    "undocumented-public-method",
+]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**/*.py" = [
+    "assert",
+    "D",
+    "ANN",
+    "magic-value-comparison",
+    "private-member-access",
+]
+"examples/**/*.py" = [
+    "print",
+    "D",
+]

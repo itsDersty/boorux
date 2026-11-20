@@ -110,7 +110,8 @@ class BaseBooruEngine:
 
         return " ".join(tags)
 
-    def _clean_params(self, params: dict[str, Any]) -> dict[str, Any]:
+    @staticmethod
+    def _clean_params(params: dict[str, Any]) -> dict[str, Any]:
         cleaned: dict[str, Any] = {}
         for k, v in params.items():
             if v is None:

@@ -1,6 +1,7 @@
 """Konachan API demo."""
 
 import asyncio
+import contextlib
 from pathlib import Path
 
 from httpx import AsyncClient
@@ -10,13 +11,14 @@ from boorux import Konachan
 download_path = Path.cwd() / ".temp" / "test_imgs_005"
 
 
-async def _download(client: AsyncClient, url: str | None, name: str):
+async def _download(client: AsyncClient, url: str | None, name: str) -> None:
     if url is None:
         print("URL is None, skipping", name, "...")
         return
     response = await client.get(url)
     ext: str = (
-        response.headers.get("Content-Type", "unknown/unknown")
+        response.headers
+        .get("Content-Type", "unknown/unknown")
         .split("/")[1]
         .split(";")[0]
         # some hack to get file extension from "image/jpeg; encoding: UTF-8"
@@ -26,7 +28,7 @@ async def _download(client: AsyncClient, url: str | None, name: str):
     file.write_bytes(response.content)
 
 
-async def posts(konachan: Konachan):
+async def posts(konachan: Konachan) -> None:
     """Download some posts to download_path."""
     download_path.mkdir(parents=True, exist_ok=True)
 
@@ -40,61 +42,61 @@ async def posts(konachan: Konachan):
         await _download(konachan.httpx_client, post.file_url, name)
 
 
-async def posts_display(konachan: Konachan):
+async def posts_display(konachan: Konachan) -> None:
     """Display some posts."""
     # same as posts() but without downloading. Halpful for api check
     posts = await konachan.post_list(limit=30, tags=["hakurei_reimu"])
     # reimu pics, why not?
 
-    for i, post in enumerate(posts):
+    for post in posts:
         tags = ", ".join(post.tags)
         print(f"""\
 Post #{post.id}
 Rating: {post.rating.upper()}
 Tags:({tags})
 Date: {post.updated_at}
-URL: {post.file_url} 
+URL: {post.file_url}
 {"-" * 30}""")
 
 
-async def comments(konachan: Konachan):
+async def comments(konachan: Konachan) -> None:
     """Print some comments."""
     comments = await konachan.comment_list(post_id=1)  # first post always have comments
 
-    for i, comment in enumerate(comments):
+    for comment in comments:
         print(f"{comment.body} - id{comment.id} - by {comment.creator_name}")
 
 
-async def tags(konachan: Konachan):
+async def tags(konachan: Konachan) -> None:
     """Print some tags."""
     tags = await konachan.tag_list(limit=5)  # idk why it returns random tags
 
-    for i, tag in enumerate(tags):
+    for tag in tags:
         print(f"{tag.name} - id{tag.id} - count {tag.post_count}")
 
 
-async def pools(konachan: Konachan):
+async def pools(konachan: Konachan) -> None:
     """Print some pools."""
     pools = await konachan.pool_list()  # why it's always kinky shit
 
-    for i, pool in enumerate(pools):
+    for pool in pools:
         print(f"{pool.name} - id{pool.id} - {pool.description[:64]}")
 
 
-async def single_pool(konachan: Konachan):
+async def single_pool(konachan: Konachan) -> None:
     """Print some pool's data."""
     pool = await konachan.pool_get(556)
     # it's the last pool that i got from list api, so don't mind it
     print(pool)
 
 
-def switch_base_url(konachan: Konachan, base_url: str):
+def switch_base_url(konachan: Konachan, base_url: str) -> None:
     """Switch base URL."""
     print(f"Switching base URL: {konachan.base_url} -> {base_url}")
     konachan.base_url = base_url
 
 
-def print_help():
+def print_help() -> None:
     print("""\
 Konachan API Demo.
 
@@ -115,13 +117,13 @@ To choose the option, type a function name.
 To exit the script, CTRL+C or 'exit' command""")
 
 
-async def main():
+async def main() -> None:  # ruff: ignore[complex-structure, too-many-branches]
     print_help()
 
     async with Konachan() as konachan:
         while True:
             try:
-                choice = input("> ")
+                choice = input("> ")  # ruff: ignore[blocking-input-in-async-function]
             except ValueError:
                 return
 
@@ -152,7 +154,5 @@ async def main():
 
 
 if __name__ == "__main__":
-    try:
+    with contextlib.suppress(KeyboardInterrupt):
         asyncio.run(main())
-    except KeyboardInterrupt:
-        pass

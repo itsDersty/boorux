@@ -1,6 +1,7 @@
 """Danbooru API demo."""
 
 import asyncio
+import contextlib
 from pathlib import Path
 
 from httpx import AsyncClient
@@ -10,7 +11,7 @@ from boorux import Danbooru
 download_path = Path.cwd() / ".temp" / "danbooru_imgs_002"
 
 
-async def _download(client: AsyncClient, url: str | None, name: str, ext: str):
+async def _download(client: AsyncClient, url: str | None, name: str, ext: str) -> None:
     if url is None:
         print("URL is None, skipping", name, "...")
         return
@@ -20,7 +21,7 @@ async def _download(client: AsyncClient, url: str | None, name: str, ext: str):
     file.write_bytes(response.content)
 
 
-async def posts(danbooru: Danbooru):
+async def posts(danbooru: Danbooru) -> None:
     """Download some posts to download_path."""
     download_path.mkdir(parents=True, exist_ok=True)
 
@@ -34,59 +35,59 @@ async def posts(danbooru: Danbooru):
         await _download(danbooru.httpx_client, post.file_url, name, post.file_ext)
 
 
-async def posts_display(danbooru: Danbooru):
+async def posts_display(danbooru: Danbooru) -> None:
     """Display some posts."""
     # same as posts() but without downloading. Halpful for api check
     posts = await danbooru.post_list(limit=30, tags=["hakurei_reimu", "solo"])
     # reimu pics, why not?
 
-    for i, post in enumerate(posts):
+    for post in posts:
         tags = ", ".join(post.tags)
         print(f"""\
 Post #{post.id}
 Rating: {post.rating.upper()}
 Tags:({tags})
-URL: {post.file_url} 
+URL: {post.file_url}
 {"-" * 30}""")
 
 
-async def comments(danbooru: Danbooru):
+async def comments(danbooru: Danbooru) -> None:
     """Print some comments."""
     comments = await danbooru.comment_list(post_id=1)  # first post always have comments
 
-    for i, comment in enumerate(comments):
+    for comment in comments:
         print(f"{comment.body} - id{comment.id} - by id-{comment.creator_id}")
 
 
-async def tags(danbooru: Danbooru):
+async def tags(danbooru: Danbooru) -> None:
     """Print some tags."""
     tags = await danbooru.tag_list(limit=5)
 
-    for i, tag in enumerate(tags):
+    for tag in tags:
         print(f"{tag.name} - id{tag.id} - count {tag.post_count}")
 
 
-async def pools(danbooru: Danbooru):
+async def pools(danbooru: Danbooru) -> None:
     """Print some pools."""
     pools = await danbooru.pool_list(query="yuyuko")
 
-    for i, pool in enumerate(pools):
+    for pool in pools:
         print(
             f"{pool.name} - id{pool.id} - {pool.description[:64]}"
         )  # description was eaten by yuyuko... om nom nom
 
 
-async def single_pool(danbooru: Danbooru):
+async def single_pool(danbooru: Danbooru) -> None:
     """Print some pool's data."""
     pool = await danbooru.pool_get(4587)  # Very innocent and cute pool, i like it :D
     print(pool)
 
 
-async def main():
+async def main() -> None:
     async with Danbooru() as danbooru:
         try:
             choice = int(
-                input(
+                input(  # ruff: ignore[blocking-input-in-async-function]
                     """\
 Danbooru API Demo.
 
@@ -124,7 +125,5 @@ To exit the script, CTRL+C or random input.
 
 
 if __name__ == "__main__":
-    try:
+    with contextlib.suppress(KeyboardInterrupt):
         asyncio.run(main())
-    except KeyboardInterrupt:
-        pass

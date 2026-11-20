@@ -43,7 +43,7 @@ class MoebooruPoolPost(Post):
     @field_validator("last_noted_at", "last_commented_at", mode="before")
     @classmethod
     def _validate_zero_timestamp(cls, v: Any) -> Any:
-        if v in (0, "0", ""):
+        if v in {0, "0", ""}:
             return None
         return v
 

@@ -41,16 +41,16 @@ class Post(BaseModel):
 
     @field_validator("score", mode="before")
     @classmethod
-    def _validate_score(cls, raw_score: Any):
-        if raw_score in (None, ""):
+    def _validate_score(cls, raw_score: Any) -> Any:
+        if raw_score in {None, ""}:
             return 0
         return raw_score
 
     @field_validator("parent_id", mode="before")
     @classmethod
-    def _validate_parent_id(cls, parent_id: Any):
-        if parent_id in (0, "0", ""):
-            return
+    def _validate_parent_id(cls, parent_id: Any) -> Any:
+        if parent_id in {0, "0", ""}:
+            return None
         return parent_id
 
 
