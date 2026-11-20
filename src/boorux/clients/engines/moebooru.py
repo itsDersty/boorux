@@ -3,6 +3,7 @@ from typing import ClassVar, Unpack
 
 from boorux.clients.engines.base import BaseBooruEngine
 from boorux.core.enums import Rating
+from boorux.core.exceptions import NotFoundError
 from boorux.core.models.moebooru import (
     MoebooruComment,
     MoebooruPool,
@@ -40,6 +41,14 @@ class MoebooruEngine(BaseBooruEngine):
             },
         )
 
+    async def post_get(self, post_id: int) -> MoebooruPost:  # TODO: Test this
+        posts = await self._get_json(
+            "/post.json", params={"tags": f"id:{post_id}"}, model=Sequence[MoebooruPost]
+        )
+        if not posts:
+            raise NotFoundError  # TODO: add string here
+        return posts[0]
+
     async def comment_list(
         self, **query: Unpack[CommentQuery]
     ) -> Sequence[MoebooruComment]:
@@ -47,6 +56,12 @@ class MoebooruEngine(BaseBooruEngine):
             "/comment.json",
             model=Sequence[MoebooruComment],
             params={"post_id": query.get("post_id")},
+        )
+
+    async def comment_get(self, comment_id: int) -> MoebooruComment:  # TODO: Test this
+        return await self._get_json(
+            f"/comment/show.json?id={comment_id}",
+            model=MoebooruComment,
         )
 
     async def tag_list(self, **query: Unpack[TagQuery]) -> Sequence[MoebooruTag]:
@@ -60,6 +75,14 @@ class MoebooruEngine(BaseBooruEngine):
                 # TODO: since we have queries/moebooru.py, i can add these params to MoebooruTagQuery
             },
         )
+
+    async def tag_get(self, tag_id: int) -> MoebooruTag:  # TODO: Test this
+        tags = await self._get_json(
+            "/tag.json", params={"id": tag_id}, model=Sequence[MoebooruTag]
+        )
+        if not tags:
+            raise NotFoundError  # TODO: add string here
+        return tags[0]
 
     async def pool_list(self, **query: Unpack[PoolQuery]) -> Sequence[MoebooruPool]:
         return await self._get_json(

@@ -53,3 +53,5 @@ class TagCategory(IntEnum):
 
     META = 5
     """Technical metadata, image format, resolution, or commentary tags."""
+
+    # TODO: Add 6 enum?

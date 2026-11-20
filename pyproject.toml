@@ -3,6 +3,8 @@ name = "boorux"
 version = "0.1.0"
 description = "Add your description here"
 readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
 authors = [
     { name = "itsDersty" }
 ]
@@ -33,10 +35,6 @@ ignore = [
     "shebang-missing-executable-file", # this project located on my NTFS partition, that's why files have execution rights
 
     "missing-copyright-notice",
-    "undocumented-public-module",
-    "undocumented-public-package",
-    "undocumented-magic-method",
-    "undocumented-public-init",
     "raw-string-in-exception",
     "f-string-in-exception",
     "raise-vanilla-args",
@@ -54,6 +52,10 @@ ignore = [
     # NO DOCSTRING
     "undocumented-public-class",
     "undocumented-public-method",
+    "undocumented-public-module",
+    "undocumented-public-package",
+    "undocumented-magic-method",
+    "undocumented-public-init",
 ]
 
 [tool.ruff.lint.pydocstyle]

@@ -26,7 +26,7 @@ MOCK_BROWSER_HEADERS = {
     "Priority": "u=0, i",
 }
 
-CORRECT_HEADER = {"User-Agent": "BooruX/0.1 (user #...)"}
+CORRECT_HEADER = {"User-Agent": "BooruX/0.1.0"}
 
 
 @cache
