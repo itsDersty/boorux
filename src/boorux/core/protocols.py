@@ -8,8 +8,7 @@ from boorux.core.queries.base import CommentQuery, PoolQuery, PostQuery, TagQuer
 @runtime_checkable
 class SupportsPosts(Protocol):
     async def post_list(self, **query: Unpack[PostQuery]) -> Sequence[Post]: ...
-
-    # TODO: i think not all post support engines able to implement post_get?
+    async def post_get(self, post_id: int) -> Post: ...
 
 
 @runtime_checkable
@@ -18,14 +17,13 @@ class SupportsComments(Protocol):
         self, **query: Unpack[CommentQuery]
     ) -> Sequence[Comment]: ...
 
-    # TODO: add comment_get when all engines will support it
+    # NOTE: there's no comment_get because gelbooru engine doesn't support it.
 
 
 @runtime_checkable
 class SupportsTags(Protocol):
     async def tag_list(self, **query: Unpack[TagQuery]) -> Sequence[Tag]: ...
-
-    # TODO: add tag_get when all engines will support it
+    async def tag_get(self, tag_id: int) -> Tag: ...
 
 
 @runtime_checkable

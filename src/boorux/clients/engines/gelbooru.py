@@ -3,6 +3,7 @@ from typing import ClassVar, Unpack
 
 from boorux.clients.engines.base import BaseBooruEngine
 from boorux.core.enums import Rating
+from boorux.core.exceptions import NotFoundError
 from boorux.core.models.gelbooru import GelbooruComment, GelbooruPost, GelbooruTag
 from boorux.core.queries.base import (
     CommentQuery,
@@ -39,6 +40,22 @@ class GelbooruEngine(BaseBooruEngine):
             },
         )
 
+    async def post_get(self, post_id: int) -> GelbooruPost:  # TODO: test this
+        posts = await self._get_json(
+            "/index.php",
+            model=Sequence[GelbooruPost],
+            params={
+                "page": "dapi",
+                "s": "post",
+                "q": "index",
+                "json": 1,
+                "id": post_id,
+            },
+        )
+        if not posts:
+            raise NotFoundError
+        return posts[0]
+
     async def comment_list(
         self, **query: Unpack[CommentQuery]
     ) -> Sequence[GelbooruComment]:
@@ -53,6 +70,8 @@ class GelbooruEngine(BaseBooruEngine):
             },
         )
 
+    # NOTE: gelbooru engine doesn't support comment_get!
+
     async def tag_list(self, **query: Unpack[TagQuery]) -> Sequence[GelbooruTag]:
         return await self._get_xml(
             "/index.php",
@@ -65,3 +84,19 @@ class GelbooruEngine(BaseBooruEngine):
                 "limit": query.get("limit"),
             },
         )
+
+    async def tag_get(self, tag_id: int) -> GelbooruTag:  # TODO: test this
+        tags = await self._get_xml(
+            "/index.php",
+            model=Sequence[GelbooruTag],
+            params={
+                "page": "dapi",
+                "s": "tag",
+                "q": "index",
+                "json": 1,
+                "id": tag_id,
+            },
+        )
+        if not tags:
+            raise NotFoundError
+        return tags[0]

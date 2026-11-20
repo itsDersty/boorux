@@ -13,6 +13,7 @@ type DanbooruDate = date | str
 
 
 class DanbooruPostQuery(PostQuery):
+    # TODO: maybe i can add free tags here? e.g. md5, score, age, etc. like i made the rating thing
     md5: NotRequired[str]
     random: NotRequired[bool]
     before_id: NotRequired[int]
