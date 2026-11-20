@@ -1,49 +1,92 @@
-from typing import NotRequired
+from datetime import date
+from typing import Literal, NotRequired
 
 from picture_api.core.enums import TagCategory
-from picture_api.core.queries.base import CommentQuery, PoolQuery, TagQuery
+from picture_api.core.queries.base import (
+    CommentQuery,
+    PoolQuery,
+    PostQuery,
+    TagQuery,
+)
 
-# TODO: add DanbooruPostQuery
+type DanbooruDate = date | str
+
+
+class DanbooruPostQuery(PostQuery):
+    md5: NotRequired[str]
+    random: NotRequired[bool]
+    before_id: NotRequired[int]
+    after_id: NotRequired[int]
 
 
 class DanbooruCommentQuery(CommentQuery):
-    score: NotRequired[int]
-    created_at: NotRequired[int]
-    updated_at: NotRequired[int]
+    id: NotRequired[int]
+    limit: NotRequired[int]
+    page: NotRequired[int]
 
+    score: NotRequired[int]
+    created_at: NotRequired[DanbooruDate]
+    updated_at: NotRequired[DanbooruDate]
     body: NotRequired[str]
+
+    creator_id: NotRequired[int]
+    creator_name: NotRequired[str]
 
     is_deleted: NotRequired[bool]
     is_sticky: NotRequired[bool]
     is_edited: NotRequired[bool]
     do_not_bump_post: NotRequired[bool]
-    # TODO: add orders
+
+    order: NotRequired[
+        Literal[
+            "id_asc",
+            "created_at",
+            "created_at_desc",
+            "created_at_asc",
+            "post_id",
+            "post_id_desc",
+            "score",
+            "score_desc",
+            "score_asc",
+            "updated_at",
+            "updated_at_desc",
+            "updated_at_asc",
+            "custom",
+        ]
+    ]
 
 
 class DanbooruTagQuery(TagQuery):
+    page: NotRequired[int]
+
     category: NotRequired[TagCategory]
     post_count: NotRequired[int]
-    created_at: NotRequired[int]
-    updated_at: NotRequired[int]
+    created_at: NotRequired[DanbooruDate]
+    updated_at: NotRequired[DanbooruDate]
 
     name: NotRequired[str]
+    name_matches: NotRequired[str]
+    name_or_alias_matches: NotRequired[str]
+    fuzzy_name_matches: NotRequired[str]
 
+    hide_empty: NotRequired[bool]
     is_deprecated: NotRequired[bool]
-    # TODO: theres more parameters but i will implement them later
+
+    order: NotRequired[Literal["name", "date", "count", "similarity", "custom"]]
 
 
 class DanbooruPoolQuery(PoolQuery):
-    created_at: NotRequired[int]
-    updated_at: NotRequired[int]
+    id: NotRequired[int]
+    limit: NotRequired[int]
+
+    created_at: NotRequired[DanbooruDate]
+    updated_at: NotRequired[DanbooruDate]
 
     name: NotRequired[str]
     description: NotRequired[str]
-
-    # TODO: post_ids
+    post_tags_match: NotRequired[str]
+    category: NotRequired[Literal["series", "collection"]]
 
     is_deleted: NotRequired[bool]
 
-    # TODO: dtext_links, and Special search parameters
-
-
-# TODO: DanbooruPoolDetailQuery - same as PoolDetailQuery
+    order: NotRequired[Literal["name", "created_at", "post_count", "custom"]]

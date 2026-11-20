@@ -1,5 +1,6 @@
 import typing
 from collections.abc import Sequence
+from datetime import date
 from functools import cache
 from types import TracebackType
 from typing import Any, ClassVar, Self, overload
@@ -110,7 +111,12 @@ class BaseBooruEngine:
         return " ".join(tags)
 
     def _clean_params(self, params: dict[str, Any]) -> dict[str, Any]:
-        return {k: v for k, v in params.items() if v is not None}
+        cleaned: dict[str, Any] = {}
+        for k, v in params.items():
+            if v is None:
+                continue
+            cleaned[k] = v.isoformat() if isinstance(v, date) else v
+        return cleaned
 
     async def _get(self, url: str, *, params: dict[str, Any] | None = None) -> Response:
         if not url.startswith(("https://", "http://")):
