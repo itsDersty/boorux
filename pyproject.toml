@@ -1,7 +1,8 @@
 [project]
 name = "boorux"
 version = "0.1.0"
-description = "Add your description here"
+description = "Modern, async, strictly-typed Python SDK for Booru imageboards (Danbooru, Moebooru, Gelbooru)"
+# TODO: maybe use another description?
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
@@ -13,6 +14,36 @@ dependencies = [
     "httpx[http2]>=0.28.1",
     "pydantic>=2.14.3",
 ]
+keywords = [
+    "booru",
+    "danbooru",
+    "moebooru",
+    "gelbooru",
+    "konachan",
+    "yandere",
+    "safebooru",
+    "sakugabooru",
+    "async",
+    "httpx",
+    "pydantic",
+]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Framework :: AsyncIO",
+    "Framework :: Pydantic :: 2",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Typing :: Typed",
+]
+
+[project.urls]
+Homepage = "https://github.com/itsDersty/boorux"
+Repository = "https://github.com/itsDersty/boorux"
+Issues = "https://github.com/itsDersty/boorux/issues"
 
 [build-system]
 requires = ["uv_build>=0.13.5,<0.14.0"]
@@ -45,8 +76,6 @@ ignore = [
     "any-type",
     "suspicious-xml-etree-import",
     "suspicious-xml-element-tree-usage",
-
-    # TODO: maybe i should fix it really?
     "line-too-long",
 
     # NO DOCSTRING

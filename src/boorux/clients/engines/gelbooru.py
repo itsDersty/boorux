@@ -11,9 +11,6 @@ from boorux.core.queries.base import (
     TagQuery,
 )
 
-# TODO: gelbooru.com supports users api, but safebooru doesn't. Maybe i will divide them somehow?
-# TODO: gelbooru.com requires authroization, but i still didn't implement it.
-
 
 class GelbooruEngine(BaseBooruEngine):
     rating_names: ClassVar = {
@@ -40,7 +37,7 @@ class GelbooruEngine(BaseBooruEngine):
             },
         )
 
-    async def post_get(self, post_id: int) -> GelbooruPost:  # TODO: test this
+    async def post_get(self, post_id: int) -> GelbooruPost:  # TODO: Test this
         posts = await self._get_json(
             "/index.php",
             model=Sequence[GelbooruPost],
@@ -53,7 +50,7 @@ class GelbooruEngine(BaseBooruEngine):
             },
         )
         if not posts:
-            raise NotFoundError
+            raise NotFoundError  # TODO: add string here
         return posts[0]
 
     async def comment_list(
@@ -85,7 +82,7 @@ class GelbooruEngine(BaseBooruEngine):
             },
         )
 
-    async def tag_get(self, tag_id: int) -> GelbooruTag:  # TODO: test this
+    async def tag_get(self, tag_id: int) -> GelbooruTag:  # TODO: Test this
         tags = await self._get_xml(
             "/index.php",
             model=Sequence[GelbooruTag],
@@ -98,5 +95,5 @@ class GelbooruEngine(BaseBooruEngine):
             },
         )
         if not tags:
-            raise NotFoundError
+            raise NotFoundError  # TODO: add string here
         return tags[0]
