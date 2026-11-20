@@ -37,7 +37,7 @@ class GelbooruEngine(BaseBooruEngine):
             },
         )
 
-    async def post_get(self, post_id: int) -> GelbooruPost:  # TODO: Test this
+    async def post_get(self, post_id: int) -> GelbooruPost:
         posts = await self._get_json(
             "/index.php",
             model=Sequence[GelbooruPost],
@@ -50,7 +50,7 @@ class GelbooruEngine(BaseBooruEngine):
             },
         )
         if not posts:
-            raise NotFoundError  # TODO: add string here
+            raise NotFoundError(f"Post id{post_id} wasn't found!")
         return posts[0]
 
     async def comment_list(
@@ -82,7 +82,7 @@ class GelbooruEngine(BaseBooruEngine):
             },
         )
 
-    async def tag_get(self, tag_id: int) -> GelbooruTag:  # TODO: Test this
+    async def tag_get(self, tag_id: int) -> GelbooruTag:
         tags = await self._get_xml(
             "/index.php",
             model=Sequence[GelbooruTag],
@@ -95,5 +95,5 @@ class GelbooruEngine(BaseBooruEngine):
             },
         )
         if not tags:
-            raise NotFoundError  # TODO: add string here
+            raise NotFoundError(f"Tag id{tag_id} wasn't found!")
         return tags[0]

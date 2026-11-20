@@ -41,12 +41,12 @@ class MoebooruEngine(BaseBooruEngine):
             },
         )
 
-    async def post_get(self, post_id: int) -> MoebooruPost:  # TODO: Test this
+    async def post_get(self, post_id: int) -> MoebooruPost:
         posts = await self._get_json(
             "/post.json", params={"tags": f"id:{post_id}"}, model=Sequence[MoebooruPost]
         )
         if not posts:
-            raise NotFoundError  # TODO: add string here
+            raise NotFoundError(f"Post id{post_id} wasn't found!")
         return posts[0]
 
     async def comment_list(
@@ -58,7 +58,7 @@ class MoebooruEngine(BaseBooruEngine):
             params={"post_id": query.get("post_id")},
         )
 
-    async def comment_get(self, comment_id: int) -> MoebooruComment:  # TODO: Test this
+    async def comment_get(self, comment_id: int) -> MoebooruComment:
         return await self._get_json(
             f"/comment/show.json?id={comment_id}",
             model=MoebooruComment,
@@ -76,12 +76,13 @@ class MoebooruEngine(BaseBooruEngine):
             },
         )
 
-    async def tag_get(self, tag_id: int) -> MoebooruTag:  # TODO: Test this
+    async def tag_get(self, tag_id: int) -> MoebooruTag:
         tags = await self._get_json(
             "/tag.json", params={"id": tag_id}, model=Sequence[MoebooruTag]
         )
         if not tags:
-            raise NotFoundError  # TODO: add string here
+            raise NotFoundError(f"Tag id{tag_id} wasn't found!")
+            # TODO: _get function raises on 404, so this line doesn't run
         return tags[0]
 
     async def pool_list(self, **query: Unpack[PoolQuery]) -> Sequence[MoebooruPool]:

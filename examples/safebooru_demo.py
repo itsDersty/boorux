@@ -59,6 +59,21 @@ URL: {post.file_url}
 {"-" * 30}""")
 
 
+async def post_display(safebooru: Safebooru) -> None:
+    """Display some posts."""
+    # same as posts() but without downloading. Halpful for api check
+    post = await safebooru.post_get(12345)
+    # reimu pics, why not?
+    tags = ", ".join(post.tags)
+    print(f"""\
+Post #{post.id}
+Rating: {post.rating.upper()}
+Tags:({tags})
+Date: {post.updated_at}
+URL: {post.file_url}
+{"-" * 30}""")
+
+
 async def comments(safebooru: Safebooru) -> None:
     """Print some comments."""
     comments = await safebooru.comment_list(
@@ -77,6 +92,12 @@ async def tags(safebooru: Safebooru) -> None:
         print(f"{tag.name} - id{tag.id} - count {tag.post_count}")
 
 
+async def tag(safebooru: Safebooru) -> None:
+    """Print some tags."""
+    tag = await safebooru.tag_get(29)  # idk why it returns random tags
+    print(f"{tag.name} - id{tag.id} - count {tag.post_count}")
+
+
 async def main() -> None:
     async with Safebooru() as safebooru:
         try:
@@ -88,8 +109,10 @@ Safebooru API Demo.
 Available functionionality:
 1. Download posts (post_list)
 11. Display posts (post_list)
+12. Display one post (post_get)
 2. Show comments (comment_list)
 3. Show tags (tag_list)
+31. Show one tag (tag_get)
 
 To choose the option, type a number.
 To exit the script, CTRL+C or random input.
@@ -104,10 +127,14 @@ To exit the script, CTRL+C or random input.
                 await posts(safebooru)
             case 11:
                 await posts_display(safebooru)
+            case 12:
+                await post_display(safebooru)
             case 2:
                 await comments(safebooru)
             case 3:
                 await tags(safebooru)
+            case 31:
+                await tag(safebooru)
             case _:
                 return
 

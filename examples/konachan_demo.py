@@ -44,7 +44,7 @@ async def posts(konachan: Konachan) -> None:
 
 async def posts_display(konachan: Konachan) -> None:
     """Display some posts."""
-    # same as posts() but without downloading. Halpful for api check
+    # same as posts() but without downloading. Helpful for api check
     posts = await konachan.post_list(limit=30, tags=["hakurei_reimu"])
     # reimu pics, why not?
 
@@ -59,6 +59,17 @@ URL: {post.file_url}
 {"-" * 30}""")
 
 
+async def post_display(konachan: Konachan) -> None:
+    post = await konachan.post_get(12345)
+    tags = ", ".join(post.tags)
+    print(f"""\
+Post #{post.id}
+Rating: {post.rating.upper()}
+Tags:({tags})
+Date: {post.updated_at}
+URL: {post.file_url}""")
+
+
 async def comments(konachan: Konachan) -> None:
     """Print some comments."""
     comments = await konachan.comment_list(post_id=1)  # first post always have comments
@@ -67,12 +78,24 @@ async def comments(konachan: Konachan) -> None:
         print(f"{comment.body} - id{comment.id} - by {comment.creator_name}")
 
 
+async def comment(konachan: Konachan) -> None:
+    """Print some comments."""
+    comment = await konachan.comment_get(221)
+    print(f"{comment.body} - id{comment.id} - by {comment.creator_name}")
+
+
 async def tags(konachan: Konachan) -> None:
     """Print some tags."""
     tags = await konachan.tag_list(limit=5)  # idk why it returns random tags
 
     for tag in tags:
         print(f"{tag.name} - id{tag.id} - count {tag.post_count}")
+
+
+async def tag(konachan: Konachan) -> None:
+    """Print some tags."""
+    tag = await konachan.tag_get(29)  # idk why it returns random tags
+    print(f"{tag.name} - id{tag.id} - count {tag.post_count}")
 
 
 async def pools(konachan: Konachan) -> None:
@@ -103,8 +126,11 @@ Konachan API Demo.
 Available functionionality:
 1. Download posts (post_list)
 11. Display posts (post_list)
+12. Display one post (post_get)
 2. Show comments (comment_list)
+21. Show comment (comment_get)
 3. Show tags (tag_list)
+31. Show tag (tag_get)
 4. Show pools (pool_list)
 5. Show pool's data (pool_get)
 
@@ -132,10 +158,16 @@ async def main() -> None:  # ruff: ignore[complex-structure, too-many-branches]
                     await posts(konachan)
                 case "11":
                     await posts_display(konachan)
+                case "12":
+                    await post_display(konachan)
                 case "2":
                     await comments(konachan)
+                case "21":
+                    await comment(konachan)
                 case "3":
                     await tags(konachan)
+                case "31":
+                    await tag(konachan)
                 case "4":
                     await pools(konachan)
                 case "5":

@@ -49,11 +49,18 @@ class MoebooruPoolPost(Post):
 
 
 class MoebooruPost(MoebooruPoolPost):
-    updated_at: datetime
+    updated_at: datetime | None
     file_ext: str  # TODO: file_ext can be moved to Base post schema, just computing it from file_url
     is_pending: bool
     is_rating_locked: bool
     is_note_locked: bool
+
+    @field_validator("updated_at", mode="before")
+    @classmethod
+    def _validate_zero_timestamp(cls, v: Any) -> Any:
+        if v in {0, "0", ""}:
+            return None
+        return v
 
 
 class MoebooruComment(Comment):
