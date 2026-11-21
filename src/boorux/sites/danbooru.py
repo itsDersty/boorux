@@ -1,4 +1,4 @@
-from boorux.clients.engines.danbooru import DanbooruEngine
+from boorux.engines.danbooru import DanbooruEngine
 
 
 class Danbooru(DanbooruEngine):

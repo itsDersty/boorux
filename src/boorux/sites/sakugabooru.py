@@ -1,4 +1,4 @@
-from boorux.clients.engines.moebooru import MoebooruEngine
+from boorux.engines.moebooru import MoebooruEngine
 
 
 class Sakugabooru(MoebooruEngine):

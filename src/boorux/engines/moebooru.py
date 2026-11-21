@@ -1,7 +1,6 @@
 from collections.abc import Sequence
 from typing import ClassVar, Unpack
 
-from boorux.clients.engines.base import BaseBooruEngine
 from boorux.core.enums import Rating
 from boorux.core.exceptions import NotFoundError
 from boorux.core.models.moebooru import (
@@ -20,6 +19,7 @@ from boorux.core.queries.moebooru import (
     MoebooruPostQuery,
     MoebooruTagQuery,
 )
+from boorux.engines.base import BaseBooruEngine
 
 
 class MoebooruEngine(BaseBooruEngine):

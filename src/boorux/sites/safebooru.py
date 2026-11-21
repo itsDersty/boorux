@@ -1,4 +1,4 @@
-from boorux.clients.engines.gelbooru import GelbooruEngine
+from boorux.engines.gelbooru import GelbooruEngine
 
 
 class Safebooru(GelbooruEngine):

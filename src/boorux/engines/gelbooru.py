@@ -1,7 +1,6 @@
 from collections.abc import Sequence
 from typing import ClassVar, Unpack
 
-from boorux.clients.engines.base import BaseBooruEngine
 from boorux.core.enums import Rating
 from boorux.core.exceptions import NotFoundError
 from boorux.core.models.gelbooru import GelbooruComment, GelbooruPost, GelbooruTag
@@ -10,6 +9,7 @@ from boorux.core.queries.base import (
     TagQuery,
 )
 from boorux.core.queries.gelbooru import GelbooruPostOrder, GelbooruPostQuery
+from boorux.engines.base import BaseBooruEngine
 
 
 class GelbooruEngine(BaseBooruEngine):

@@ -1,7 +1,6 @@
 from collections.abc import Sequence
 from typing import ClassVar, Unpack
 
-from boorux.clients.engines.base import BaseBooruEngine
 from boorux.core.enums import Rating
 from boorux.core.models.danbooru import (
     DanbooruComment,
@@ -15,6 +14,7 @@ from boorux.core.queries.danbooru import (
     DanbooruPostQuery,
     DanbooruTagQuery,
 )
+from boorux.engines.base import BaseBooruEngine
 
 
 class DanbooruEngine(BaseBooruEngine):
