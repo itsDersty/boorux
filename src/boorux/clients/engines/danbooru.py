@@ -39,16 +39,18 @@ class DanbooruEngine(BaseBooruEngine):
             model=Sequence[DanbooruPost],
             params={
                 "tags": self._build_tags(
-                    tags=query.get("tags"), rating=query.get("rating")
+                    tags=query.get("tags"),
+                    rating=query.get("rating"),
+                    metatags={"md5": query.get("md5")},
                 ),
                 "limit": query.get("limit"),
                 "page": page,
-                "md5": query.get("md5"),
                 "random": query.get("random"),
             },
         )
 
     async def post_get(self, post_id: int) -> DanbooruPost:
+        # TODO: maybe we can accept post id OR md5 hash here? What about another engines?
         return await self._get_json(f"/posts/{post_id}.json", model=DanbooruPost)
 
     async def comment_list(

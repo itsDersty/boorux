@@ -2,7 +2,6 @@
 name = "boorux"
 version = "0.1.0"
 description = "Modern, async, strictly-typed Python SDK for Booru imageboards (Danbooru, Moebooru, Gelbooru)"
-# TODO: maybe use another description?
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]

@@ -15,9 +15,8 @@ from boorux.core.queries.base import (
     CommentQuery,
     PoolQuery,
     PostQuery,
-    TagQuery,
 )
-from boorux.core.queries.moebooru import MoebooruPoolDetailQuery
+from boorux.core.queries.moebooru import MoebooruPoolDetailQuery, MoebooruTagQuery
 
 
 class MoebooruEngine(BaseBooruEngine):
@@ -64,15 +63,19 @@ class MoebooruEngine(BaseBooruEngine):
             model=MoebooruComment,
         )
 
-    async def tag_list(self, **query: Unpack[TagQuery]) -> Sequence[MoebooruTag]:
+    async def tag_list(
+        self, **query: Unpack[MoebooruTagQuery]
+    ) -> Sequence[MoebooruTag]:
         return await self._get_json(
             "/tag.json",
             model=Sequence[MoebooruTag],
             params={
                 "id": query.get("id"),
                 "limit": query.get("limit"),
-                # Konachan supports many different parameters for tag search, but universal tag query doesn't. safebooru api is very poor
-                # TODO: since we have queries/moebooru.py, i can add these params to MoebooruTagQuery
+                "page": query.get("page"),
+                "order": query.get("order"),
+                "after_id": query.get("after_id"),
+                "name": query.get("name_matches"),
             },
         )
 
@@ -82,7 +85,6 @@ class MoebooruEngine(BaseBooruEngine):
         )
         if not tags:
             raise NotFoundError(f"Tag id{tag_id} wasn't found!")
-            # TODO: _get function raises on 404, so this line doesn't run
         return tags[0]
 
     async def pool_list(self, **query: Unpack[PoolQuery]) -> Sequence[MoebooruPool]:

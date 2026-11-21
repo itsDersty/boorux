@@ -10,7 +10,10 @@ async def main() -> None:
             x.file_url
             for x in (
                 await d.post_list(
-                    tags=["chen", "solo"], rating=Rating.GENERAL, limit=15
+                    tags=["chen", "solo"],
+                    rating=Rating.GENERAL,
+                    limit=15,
+                    md5="ab4b9e7d752af4b53a5cf6f3622949f8",
                 )
             )
         ])

@@ -11,8 +11,9 @@ from httpx import AsyncClient, Response
 from pydantic import BaseModel, TypeAdapter
 
 from boorux.core.enums import Rating
+from boorux.core.exceptions import NotFoundError
 
-MOCK_BROWSER_HEADERS = {
+MOCK_BROWSER_HEADERS = {  # TODO: delete before release!
     "User-Agent": "Mozilla/5.0 (X11; Linux x86_64; rv:160.0) Gecko/20100101 Firefox/160.0",
     "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
     "Accept-Language": "ru-RU,ru;q=0.9,en-US;q=0.8,en;q=0.7",
@@ -71,16 +72,7 @@ class BaseBooruEngine:
         self._owns_client = httpx_client is None
         self.httpx_client = httpx_client or AsyncClient(
             http2=True,
-            headers=MOCK_BROWSER_HEADERS,  # TODO: let's try out correct header
-            # FINALLYYYY I GOT RID OF 304s. All i needed is http2 and my browser's user-agent. idk how long it would work but let's find out
-            # upd: nah, but with another headers its fine i guess? I think it will stop working after some time again. I tried httpx-curl-cffi before but it didn't worked
-            # upd2: I noticed that danbooru api requires custom header for api
-            # Clients should identify themselves with a unique User-Agent
-            # header that contains your user ID, for example YourBotName/1.0 (user #id),
-            # where id is your Danbooru user ID.
-            # Don't impersonate browsers or use the default header
-            # of your library.
-            # NOTE: but anyway my headers still works. I probably will change them later?
+            headers=CORRECT_HEADER,
         )
 
     async def __aenter__(self) -> Self:
@@ -102,13 +94,29 @@ class BaseBooruEngine:
             await self.httpx_client.aclose()
 
     def _build_tags(
-        self, *, tags: list[str] | None = None, rating: Rating | None = None
-    ) -> str:
-        tags = tags.copy() if tags else []
+        self,
+        *,
+        tags: list[str] | None = None,
+        rating: Rating | None = None,
+        metatags: dict[str, Any] | None = None,
+    ) -> str | None:
+        result = tags.copy() if tags else []
         if rating:
-            tags.append(f"rating:{self.rating_names[rating]}")
+            result.append(f"rating:{self.rating_names[rating]}")
 
-        return " ".join(tags)
+        if metatags:
+            for key, value in metatags.items():
+                if value is None:
+                    continue
+                if isinstance(value, date):
+                    formatted = value.strftime("%Y-%m-%d")
+                elif isinstance(value, bool):
+                    formatted = str(value).lower()
+                else:
+                    formatted = str(value)
+                result.append(f"{key}:{formatted}")
+
+        return " ".join(result) or None
 
     @staticmethod
     def _clean_params(params: dict[str, Any]) -> dict[str, Any]:
@@ -116,7 +124,7 @@ class BaseBooruEngine:
         for k, v in params.items():
             if v is None:
                 continue
-            cleaned[k] = v.isoformat() if isinstance(v, date) else v
+            cleaned[k] = v.strftime("%Y-%m-%d") if isinstance(v, date) else v
         return cleaned
 
     async def _get(self, url: str, *, params: dict[str, Any] | None = None) -> Response:
@@ -126,6 +134,8 @@ class BaseBooruEngine:
             params: dict[str, Any] = self._clean_params(params)
 
         response = await self.httpx_client.get(url, params=params)
+        if response.status_code == 404:  # ruff: ignore[magic-value-comparison]
+            raise NotFoundError(f"404 Not Found: {response.url}")
         response.raise_for_status()
         return response
 
