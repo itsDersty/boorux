@@ -50,7 +50,7 @@ class MoebooruPoolPost(Post):
 
 class MoebooruPost(MoebooruPoolPost):
     updated_at: datetime | None
-    file_ext: str  # TODO: file_ext can be moved to Base post schema, just computing it from file_url
+    file_ext: str
     is_pending: bool
     is_rating_locked: bool
     is_note_locked: bool
