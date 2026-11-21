@@ -44,7 +44,7 @@ async def posts(safebooru: Safebooru) -> None:
 
 async def posts_display(safebooru: Safebooru) -> None:
     """Display some posts."""
-    # same as posts() but without downloading. Halpful for api check
+    # same as posts() but without downloading. Helpful for api check
     posts = await safebooru.post_list(limit=30, tags=["hakurei_reimu", "solo"])
     # reimu pics, why not?
 
@@ -61,7 +61,7 @@ URL: {post.file_url}
 
 async def post_display(safebooru: Safebooru) -> None:
     """Display some posts."""
-    # same as posts() but without downloading. Halpful for api check
+    # same as posts() but without downloading. Helpful for api check
     post = await safebooru.post_get(12345)
     # reimu pics, why not?
     tags = ", ".join(post.tags)

@@ -62,8 +62,31 @@ def _xml_to_dict(element: Element) -> dict[str, Any]:
 
 
 class BaseBooruEngine:
+    """Base class for all booru API client engines.
+
+    Provides HTTP transport management via `httpx.AsyncClient`, response parsing
+    and model validation via Pydantic, tag formatting, and unified error mapping.
+
+    When used as an async context manager (`async with`), the engine automatically
+    manages the lifecycle of its internal HTTP client. If an existing `httpx_client`
+    is passed in, the engine will borrow it without closing it on context exit.
+
+    Args:
+        httpx_client: Optional external `httpx.AsyncClient` instance to use for
+            HTTP requests. If `None`, a new HTTP/2-enabled client is created.
+        base_url: Base URL of the booru site. If omitted, falls back to the
+            `base_url` attribute defined on the subclass.
+
+    Raises:
+        ValueError: If `base_url` is neither provided as an argument nor defined
+            on the class.
+    """
+
     base_url: str
+    """Base URL of the target booru service."""
+
     rating_names: ClassVar[dict[Rating, str]]
+    """Mapping of unified `Rating` enum members to engine-specific string tokens."""
 
     def __init__(
         self, *, httpx_client: AsyncClient | None = None, base_url: str | None = None
@@ -97,6 +120,7 @@ class BaseBooruEngine:
             await self.httpx_client.__aexit__(exc_type, exc_val, exc_tb)
 
     async def aclose(self) -> None:
+        """Close the underlying HTTP client session if owned by this instance."""
         if self._owns_client:
             await self.httpx_client.aclose()
 

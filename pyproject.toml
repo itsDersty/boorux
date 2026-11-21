@@ -1,7 +1,7 @@
 [project]
 name = "boorux"
 version = "0.1.0"
-description = "Modern, async, strictly-typed Python SDK for Booru imageboards (Danbooru, Moebooru, Gelbooru)"
+description = "Modern, async, strictly-typed Python API client for Booru imageboards (Danbooru, Moebooru, Gelbooru)"
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
@@ -80,13 +80,11 @@ ignore = [
     "suspicious-xml-element-tree-usage",
     "line-too-long",
 
-    # NO DOCSTRING
-    "undocumented-public-class",
-    "undocumented-public-method",
     "undocumented-public-module",
     "undocumented-public-package",
     "undocumented-magic-method",
     "undocumented-public-init",
+    "docstring-extraneous-exception",
 ]
 
 [tool.ruff.lint.pydocstyle]

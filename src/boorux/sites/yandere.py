@@ -2,6 +2,16 @@ from boorux.engines.moebooru import MoebooruEngine
 
 
 class Yandere(MoebooruEngine):
-    """Yande.re client."""
+    """Client for interacting with the Yande.re API.
+
+    Powered by `MoebooruEngine`. Yande.re indexes high-resolution anime scans
+    and artwork. Supports posts, comments, tags, and pools.
+
+    Examples:
+        ```python
+        async with Yandere() as client:
+            posts = await client.post_list(tags=["scenery"], limit=10)
+        ```
+    """
 
     base_url = "https://yande.re"

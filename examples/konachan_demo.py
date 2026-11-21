@@ -100,7 +100,7 @@ async def tag(konachan: Konachan) -> None:
 
 async def pools(konachan: Konachan) -> None:
     """Print some pools."""
-    pools = await konachan.pool_list()  # why it's always kinky shit
+    pools = await konachan.pool_list()  # weirdos
 
     for pool in pools:
         print(f"{pool.name} - id{pool.id} - {pool.description[:64]}")

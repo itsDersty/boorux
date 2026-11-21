@@ -37,7 +37,7 @@ async def posts(danbooru: Danbooru) -> None:
 
 async def posts_display(danbooru: Danbooru) -> None:
     """Display some posts."""
-    # same as posts() but without downloading. Halpful for api check
+    # same as posts() but without downloading. Helpful for api check
     posts = await danbooru.post_list(limit=30, tags=["hakurei_reimu", "solo"])
     # reimu pics, why not?
 

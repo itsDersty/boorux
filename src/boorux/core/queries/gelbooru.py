@@ -22,4 +22,7 @@ type GelbooruPostOrder = Literal[
 
 
 class GelbooruPostQuery(PostQuery):
+    """Query parameters for fetching posts from Gelbooru-based engines."""
+
     order: NotRequired[GelbooruPostOrder]
+    """Sort order for posts (e.g., `'score_desc'`, `'id_desc'`, `'updated_desc'`)."""

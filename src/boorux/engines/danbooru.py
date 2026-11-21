@@ -18,6 +18,8 @@ from boorux.engines.base import BaseBooruEngine
 
 
 class DanbooruEngine(BaseBooruEngine):
+    """Engine for interacting with Danbooru-based imageboards."""
+
     rating_names: ClassVar = {
         Rating.GENERAL: "general",
         Rating.SENSITIVE: "sensitive",
@@ -28,6 +30,22 @@ class DanbooruEngine(BaseBooruEngine):
     async def post_list(
         self, **query: Unpack[DanbooruPostQuery]
     ) -> Sequence[DanbooruPost]:
+        """Fetch a list of posts matching search tags and filters.
+
+        Danbooru limits unauthenticated or free users to searching at most 2 tags
+        simultaneously. System metatags (such as `rating:`, `order:`, and `md5:`)
+        are exempt from this limit. Results are capped at 200 posts per page.
+        Cursor pagination can be performed using `before_id` or `after_id`.
+
+        Args:
+            **query: Query parameters matching `DanbooruPostQuery`.
+
+        Returns:
+            A sequence of `DanbooruPost` objects matching the search criteria.
+
+        Raises:
+            APIError: If the server returns an unexpected error.
+        """
         page: int | str | None = query.get("page")
         if (before_id := query.get("before_id")) is not None:
             page = f"b{before_id}"
@@ -49,11 +67,34 @@ class DanbooruEngine(BaseBooruEngine):
         )
 
     async def post_get(self, post_id: int) -> DanbooruPost:
+        """Fetch a single post by its ID.
+
+        Args:
+            post_id: Unique numeric identifier of the post.
+
+        Returns:
+            The requested `DanbooruPost`.
+
+        Raises:
+            NotFoundError: If no post with the given `post_id` is found.
+            APIError: If the server returns an unexpected error response.
+        """
         return await self._get_json(f"/posts/{post_id}.json", model=DanbooruPost)
 
     async def comment_list(
         self, **query: Unpack[DanbooruCommentQuery]
     ) -> Sequence[DanbooruComment]:
+        """Fetch a list of comments matching query filters.
+
+        Args:
+            **query: Query parameters matching `DanbooruCommentQuery`.
+
+        Returns:
+            A sequence of `DanbooruComment` objects.
+
+        Raises:
+            APIError: If the server returns an unexpected error response.
+        """
         return await self._get_json(
             "/comments.json",
             model=Sequence[DanbooruComment],
@@ -78,6 +119,18 @@ class DanbooruEngine(BaseBooruEngine):
         )
 
     async def comment_get(self, comment_id: int) -> DanbooruComment:
+        """Fetch a single comment by its ID.
+
+        Args:
+            comment_id: Unique numeric identifier of the comment.
+
+        Returns:
+            The requested `DanbooruComment`.
+
+        Raises:
+            NotFoundError: If no comment with the given `comment_id` is found.
+            APIError: If the server returns an unexpected error response.
+        """
         return await self._get_json(
             f"/comments/{comment_id}.json", model=DanbooruComment
         )
@@ -85,6 +138,20 @@ class DanbooruEngine(BaseBooruEngine):
     async def tag_list(
         self, **query: Unpack[DanbooruTagQuery]
     ) -> Sequence[DanbooruTag]:
+        """Fetch a list of tags matching search criteria.
+
+        Wildcard searches via `name_matches` require an asterisk `*`
+        (e.g., `'*touhou*'` or `'cat_*'`).
+
+        Args:
+            **query: Query parameters matching `DanbooruTagQuery`.
+
+        Returns:
+            A sequence of `DanbooruTag` objects.
+
+        Raises:
+            APIError: If the server returns an unexpected error response.
+        """
         return await self._get_json(
             "/tags.json",
             model=Sequence[DanbooruTag],
@@ -107,11 +174,34 @@ class DanbooruEngine(BaseBooruEngine):
         )
 
     async def tag_get(self, tag_id: int) -> DanbooruTag:
+        """Fetch a single tag by its ID.
+
+        Args:
+            tag_id: Unique numeric identifier of the tag.
+
+        Returns:
+            The requested `DanbooruTag`.
+
+        Raises:
+            NotFoundError: If no tag with the given `tag_id` is found.
+            APIError: If the server returns an unexpected error response.
+        """
         return await self._get_json(f"/tags/{tag_id}.json", model=DanbooruTag)
 
     async def pool_list(
         self, **query: Unpack[DanbooruPoolQuery]
     ) -> Sequence[DanbooruPool]:
+        """Fetch a list of post pools matching search criteria.
+
+        Args:
+            **query: Query parameters matching `DanbooruPoolQuery`.
+
+        Returns:
+            A sequence of `DanbooruPool` objects.
+
+        Raises:
+            APIError: If the server returns an unexpected error response.
+        """
         return await self._get_json(
             "/pools.json",
             model=Sequence[DanbooruPool],
@@ -132,4 +222,16 @@ class DanbooruEngine(BaseBooruEngine):
         )
 
     async def pool_get(self, pool_id: int) -> DanbooruPool:
+        """Fetch a single pool by its ID.
+
+        Args:
+            pool_id: Unique numeric identifier of the pool.
+
+        Returns:
+            The requested `DanbooruPool`, containing its associated `post_ids`.
+
+        Raises:
+            NotFoundError: If no pool with the given `pool_id` is found.
+            APIError: If the server returns an unexpected error response.
+        """
         return await self._get_json(f"/pools/{pool_id}.json", model=DanbooruPool)

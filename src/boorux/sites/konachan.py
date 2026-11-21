@@ -4,13 +4,15 @@ from boorux.engines.moebooru import MoebooruEngine
 class Konachan(MoebooruEngine):
     """Client for interacting with the Konachan API.
 
-    Defaults to the primary `konachan.com` domain. If `konachan.com` is inaccessible or blocked in your region, you can switch
-    to the SFW mirror (`konachan.net`):
+    Powered by `MoebooruEngine`. Defaults to the primary `konachan.com` domain.
+    If `konachan.com` is inaccessible or blocked in your region, you can switch
+    to the SFW mirror (`konachan.net`). Supports posts, comments, tags, and pools.
 
-    ```python
-    async with Konachan(base_url="https://konachan.net") as client:
-        ...
-    ```
+    Examples:
+        ```python
+        async with Konachan(base_url="https://konachan.net") as client:
+            posts = await client.post_list(tags=["scenery"], limit=10)
+        ```
     """
 
     base_url = "https://konachan.com"
