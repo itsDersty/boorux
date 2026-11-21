@@ -151,11 +151,15 @@ class BaseBooruEngine:
         if not response.is_success:
             match response.status_code:
                 case HTTPStatus.NOT_FOUND:
-                    raise NotFoundError
+                    raise NotFoundError(f"404 Not Found: {response.url}")
                 case HTTPStatus.TOO_MANY_REQUESTS:
-                    raise RateLimitError
+                    raise RateLimitError(
+                        status_code=response.status_code, url=str(response.url)
+                    )
                 case HTTPStatus.UNAUTHORIZED | HTTPStatus.FORBIDDEN:
-                    raise AuthenticationError
+                    raise AuthenticationError(
+                        status_code=response.status_code, url=str(response.url)
+                    )
                 case _:
                     raise APIError(
                         status_code=response.status_code, url=str(response.url)
