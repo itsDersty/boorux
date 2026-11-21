@@ -49,7 +49,6 @@ class DanbooruEngine(BaseBooruEngine):
         )
 
     async def post_get(self, post_id: int) -> DanbooruPost:
-        # TODO: maybe we can accept post id OR md5 hash here? What about another engines?
         return await self._get_json(f"/posts/{post_id}.json", model=DanbooruPost)
 
     async def comment_list(

@@ -69,7 +69,7 @@ async def tags(danbooru: Danbooru) -> None:
 
 async def pools(danbooru: Danbooru) -> None:
     """Print some pools."""
-    pools = await danbooru.pool_list(query="yuyuko")
+    pools = await danbooru.pool_list(name_contains="yuyuko")
 
     for pool in pools:
         print(

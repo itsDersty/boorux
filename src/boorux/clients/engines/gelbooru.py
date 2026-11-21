@@ -1,5 +1,5 @@
 from collections.abc import Sequence
-from typing import ClassVar, Literal, Unpack
+from typing import ClassVar, Unpack
 
 from boorux.clients.engines.base import BaseBooruEngine
 from boorux.core.enums import Rating
@@ -21,10 +21,10 @@ class GelbooruEngine(BaseBooruEngine):
     }
 
     @staticmethod
-    def _process_order(order: Literal[GelbooruPostOrder] | None) -> str | None:
+    def _process_order(order: GelbooruPostOrder | None) -> str | None:
         if not order:
             return None
-        return order.replace(":", "_")
+        return order.replace("_", ":")
 
     async def post_list(
         self, **query: Unpack[GelbooruPostQuery]

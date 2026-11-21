@@ -66,8 +66,7 @@ class MoebooruEngine(BaseBooruEngine):
 
     async def comment_get(self, comment_id: int) -> MoebooruComment:
         return await self._get_json(
-            f"/comment/show.json?id={comment_id}",
-            model=MoebooruComment,
+            "/comment/show.json", model=MoebooruComment, params={"id": comment_id}
         )
 
     async def tag_list(

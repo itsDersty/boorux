@@ -37,8 +37,6 @@ class Rating(StrEnum):
 class TagCategory(IntEnum):
     """Tag categories."""
 
-    # TODO: this enum is eligible for Danbooru and Moebooru engines, i'm not sure about Gelbooru-based sites.
-
     GENERAL = 0
     """General tags describing objects, actions, clothing, or attributes."""
 
@@ -54,4 +52,5 @@ class TagCategory(IntEnum):
     META = 5
     """Technical metadata, image format, resolution, or commentary tags."""
 
-    # TODO: Add 6 enum?
+    CIRCLE = 6
+    """Circle. Available only for Moebooru-based APIs (e.g. Konachan)"""

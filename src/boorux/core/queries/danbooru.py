@@ -57,7 +57,7 @@ type DanbooruPostOrder = Literal[
 
 
 class DanbooruPostQuery(PostQuery):
-    # TODO: maybe i can add free tags here? e.g. md5, score, age, etc. like i made the rating thing
+    # TODO: maybe i can add free tags here? e.g. score, age, etc. like i made the rating and order thing
     order: NotRequired[DanbooruPostOrder]
     before_id: NotRequired[int]
     after_id: NotRequired[int]
