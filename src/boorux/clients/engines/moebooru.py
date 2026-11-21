@@ -14,9 +14,12 @@ from boorux.core.models.moebooru import (
 from boorux.core.queries.base import (
     CommentQuery,
     PoolQuery,
-    PostQuery,
 )
-from boorux.core.queries.moebooru import MoebooruPoolDetailQuery, MoebooruTagQuery
+from boorux.core.queries.moebooru import (
+    MoebooruPoolDetailQuery,
+    MoebooruPostQuery,
+    MoebooruTagQuery,
+)
 
 
 class MoebooruEngine(BaseBooruEngine):
@@ -27,13 +30,17 @@ class MoebooruEngine(BaseBooruEngine):
         Rating.EXPLICIT: "explicit",
     }
 
-    async def post_list(self, **query: Unpack[PostQuery]) -> Sequence[MoebooruPost]:
+    async def post_list(
+        self, **query: Unpack[MoebooruPostQuery]
+    ) -> Sequence[MoebooruPost]:
         return await self._get_json(
             "/post.json",
             model=Sequence[MoebooruPost],
             params={
                 "tags": self._build_tags(
-                    tags=query.get("tags"), rating=query.get("rating")
+                    tags=query.get("tags"),
+                    rating=query.get("rating"),
+                    metatags={"md5": query.get("md5"), "order": query.get("order")},
                 ),
                 "limit": query.get("limit"),
                 "page": query.get("page"),

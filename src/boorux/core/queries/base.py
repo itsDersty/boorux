@@ -8,6 +8,7 @@ class PostQuery(TypedDict):
     limit: NotRequired[int]
     rating: NotRequired[Rating]
     page: NotRequired[int]
+    md5: NotRequired[str]
 
 
 class CommentQuery(TypedDict):

@@ -41,11 +41,10 @@ class DanbooruEngine(BaseBooruEngine):
                 "tags": self._build_tags(
                     tags=query.get("tags"),
                     rating=query.get("rating"),
-                    metatags={"md5": query.get("md5")},
+                    metatags={"md5": query.get("md5"), "order": query.get("order")},
                 ),
                 "limit": query.get("limit"),
                 "page": page,
-                "random": query.get("random"),
             },
         )
 

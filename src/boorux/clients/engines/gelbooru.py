@@ -1,5 +1,5 @@
 from collections.abc import Sequence
-from typing import ClassVar, Unpack
+from typing import ClassVar, Literal, Unpack
 
 from boorux.clients.engines.base import BaseBooruEngine
 from boorux.core.enums import Rating
@@ -7,9 +7,9 @@ from boorux.core.exceptions import NotFoundError
 from boorux.core.models.gelbooru import GelbooruComment, GelbooruPost, GelbooruTag
 from boorux.core.queries.base import (
     CommentQuery,
-    PostQuery,
     TagQuery,
 )
+from boorux.core.queries.gelbooru import GelbooruPostOrder, GelbooruPostQuery
 
 
 class GelbooruEngine(BaseBooruEngine):
@@ -20,7 +20,15 @@ class GelbooruEngine(BaseBooruEngine):
         Rating.EXPLICIT: "explicit",
     }
 
-    async def post_list(self, **query: Unpack[PostQuery]) -> Sequence[GelbooruPost]:
+    @staticmethod
+    def _process_order(order: Literal[GelbooruPostOrder] | None) -> str | None:
+        if not order:
+            return None
+        return order.replace(":", "_")
+
+    async def post_list(
+        self, **query: Unpack[GelbooruPostQuery]
+    ) -> Sequence[GelbooruPost]:
         return await self._get_json(
             "/index.php",
             model=Sequence[GelbooruPost],
@@ -30,10 +38,15 @@ class GelbooruEngine(BaseBooruEngine):
                 "q": "index",
                 "json": 1,
                 "tags": self._build_tags(
-                    tags=query.get("tags"), rating=query.get("rating")
+                    tags=query.get("tags"),
+                    rating=query.get("rating"),
+                    metatags={
+                        "md5": query.get("md5"),
+                        "sort": self._process_order(query.get("order")),
+                    },
                 ),
                 "limit": query.get("limit"),
-                "pid": query.get("page", 1) - 1,
+                "pid": max(0, query.get("page", 1) - 1),
             },
         )
 
@@ -90,7 +103,6 @@ class GelbooruEngine(BaseBooruEngine):
                 "page": "dapi",
                 "s": "tag",
                 "q": "index",
-                "json": 1,
                 "id": tag_id,
             },
         )

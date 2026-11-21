@@ -2,6 +2,7 @@ import typing
 from collections.abc import Sequence
 from datetime import date
 from functools import cache
+from http import HTTPStatus
 from types import TracebackType
 from typing import Any, ClassVar, Self, overload
 from xml.etree import ElementTree as ET
@@ -111,7 +112,7 @@ class BaseBooruEngine:
                 if isinstance(value, date):
                     formatted = value.strftime("%Y-%m-%d")
                 elif isinstance(value, bool):
-                    formatted = str(value).lower()
+                    formatted = str(value).lower()  # True to true; False to false
                 else:
                     formatted = str(value)
                 result.append(f"{key}:{formatted}")
@@ -134,7 +135,7 @@ class BaseBooruEngine:
             params: dict[str, Any] = self._clean_params(params)
 
         response = await self.httpx_client.get(url, params=params)
-        if response.status_code == 404:  # ruff: ignore[magic-value-comparison]
+        if response.status_code == HTTPStatus.NOT_FOUND:
             raise NotFoundError(f"404 Not Found: {response.url}")
         response.raise_for_status()
         return response

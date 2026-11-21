@@ -11,11 +11,54 @@ from boorux.core.queries.base import (
 
 type DanbooruDate = date | str
 
+type DanbooruPostOrder = Literal[
+    "id",
+    "id_asc",
+    "id_desc",
+    "created_at",
+    "created_at_asc",
+    "change",
+    "change_asc",
+    "score",
+    "score_asc",
+    "favcount",
+    "favcount_asc",
+    "upvotes",
+    "downvotes",
+    "rank",
+    "mpixels",
+    "mpixels_asc",
+    "filesize",
+    "filesize_asc",
+    "landscape",
+    "portrait",
+    "comment",
+    "comment_asc",
+    "comment_bumped",
+    "comment_bumped_asc",
+    "note",
+    "note_asc",
+    "artcomm",
+    "artcomm_asc",
+    "tagcount",
+    "tagcount_asc",
+    "comments",
+    "comments_asc",
+    "notes",
+    "notes_asc",
+    "pools",
+    "pools_asc",
+    "random",
+    "md5",
+    "md5_asc",
+    "none",
+    "custom",
+]
+
 
 class DanbooruPostQuery(PostQuery):
     # TODO: maybe i can add free tags here? e.g. md5, score, age, etc. like i made the rating thing
-    md5: NotRequired[str]
-    random: NotRequired[bool]
+    order: NotRequired[DanbooruPostOrder]
     before_id: NotRequired[int]
     after_id: NotRequired[int]
 
