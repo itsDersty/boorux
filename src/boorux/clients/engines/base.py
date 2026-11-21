@@ -12,7 +12,13 @@ from httpx import AsyncClient, Response
 from pydantic import BaseModel, TypeAdapter
 
 from boorux.core.enums import Rating
-from boorux.core.exceptions import NotFoundError
+from boorux.core.exceptions import (
+    APIError,
+    AuthenticationError,
+    CloudflareChallengeError,
+    NotFoundError,
+    RateLimitError,
+)
 
 MOCK_BROWSER_HEADERS = {  # TODO: delete before release!
     "User-Agent": "Mozilla/5.0 (X11; Linux x86_64; rv:160.0) Gecko/20100101 Firefox/160.0",
@@ -135,9 +141,26 @@ class BaseBooruEngine:
             params: dict[str, Any] = self._clean_params(params)
 
         response = await self.httpx_client.get(url, params=params)
-        if response.status_code == HTTPStatus.NOT_FOUND:
-            raise NotFoundError(f"404 Not Found: {response.url}")
-        response.raise_for_status()
+
+        if response.headers.get("cf-mitigated") == "challenge":
+            # cloudflare captcha page
+            raise CloudflareChallengeError(
+                status_code=response.status_code, url=str(response.url)
+            )
+
+        if not response.is_success:
+            match response.status_code:
+                case HTTPStatus.NOT_FOUND:
+                    raise NotFoundError
+                case HTTPStatus.TOO_MANY_REQUESTS:
+                    raise RateLimitError
+                case HTTPStatus.UNAUTHORIZED | HTTPStatus.FORBIDDEN:
+                    raise AuthenticationError
+                case _:
+                    raise APIError(
+                        status_code=response.status_code, url=str(response.url)
+                    )
+
         return response
 
     @overload
@@ -165,7 +188,7 @@ class BaseBooruEngine:
             origin = typing.get_origin(model)
             if origin and issubclass(origin, Sequence):
                 return []
-            raise ValueError(f"Empty response for expected model {model}")
+            raise NotFoundError(f"Empty response for expected model {model}")
 
         if model:
             adapter: TypeAdapter[T] = _get_adapter(model)
@@ -205,7 +228,7 @@ class BaseBooruEngine:
                 return None
             if is_sequence:
                 return []
-            raise ValueError(f"Empty response for expected model {model}")
+            raise NotFoundError(f"Empty response for expected model {model}")
 
         root = ET.fromstring(response.content)
         if model is None:

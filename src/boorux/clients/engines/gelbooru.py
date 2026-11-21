@@ -63,7 +63,7 @@ class GelbooruEngine(BaseBooruEngine):
             },
         )
         if not posts:
-            raise NotFoundError(f"Post id{post_id} wasn't found!")
+            raise NotFoundError(f"Post #{post_id} wasn't found!")
         return posts[0]
 
     async def comment_list(
@@ -107,5 +107,5 @@ class GelbooruEngine(BaseBooruEngine):
             },
         )
         if not tags:
-            raise NotFoundError(f"Tag id{tag_id} wasn't found!")
+            raise NotFoundError(f"Tag #{tag_id} wasn't found!")
         return tags[0]
