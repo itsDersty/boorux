@@ -61,6 +61,7 @@ dev = [
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
 testpaths = ["tests"]
+pythonpath = ["."]
 
 [tool.ruff]
 preview = true
@@ -103,6 +104,7 @@ convention = "google"
     "ANN",
     "magic-value-comparison",
     "private-member-access",
+    "import-private-name",
     "implicit-namespace-package",
 ]
 "examples/**/*.py" = [
