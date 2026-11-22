@@ -31,7 +31,7 @@ class Rating(StrEnum):
             case "e" | "explicit":
                 return cls.EXPLICIT
             case _:
-                return cls.GENERAL
+                return None
 
 
 class TagCategory(IntEnum):

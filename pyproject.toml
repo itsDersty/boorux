@@ -57,6 +57,11 @@ dev = [
     "ty>=0.0.104",
 ]
 
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
+
 [tool.ruff]
 preview = true
 
@@ -94,9 +99,11 @@ convention = "google"
 "tests/**/*.py" = [
     "assert",
     "D",
+    "DOC",
     "ANN",
     "magic-value-comparison",
     "private-member-access",
+    "implicit-namespace-package",
 ]
 "examples/**/*.py" = [
     "print",

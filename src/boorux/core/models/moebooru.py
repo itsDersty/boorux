@@ -108,7 +108,7 @@ class MoebooruPost(MoebooruPoolPost):
 
     @field_validator("updated_at", mode="before")
     @classmethod
-    def _validate_zero_timestamp(cls, v: Any) -> Any:
+    def _validate_zero_updated_at_timestamp(cls, v: Any) -> Any:
         if v in {0, "0", ""}:
             return None
         return v
