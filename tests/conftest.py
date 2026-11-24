@@ -22,13 +22,48 @@ def make_mock_client(
 
 
 @pytest.fixture
+def danbooru_posts_payload() -> dict[str, Any]:
+    return json.loads(load_fixture("danbooru_posts.json"))
+
+
+@pytest.fixture
 def danbooru_post_payload() -> dict[str, Any]:
     return json.loads(load_fixture("danbooru_post.json"))
 
 
 @pytest.fixture
+def danbooru_comments_payload() -> dict[str, Any]:
+    return json.loads(load_fixture("danbooru_comments.json"))
+
+
+@pytest.fixture
+def danbooru_comment_payload() -> dict[str, Any]:
+    return json.loads(load_fixture("danbooru_comment.json"))
+
+
+@pytest.fixture
+def danbooru_tags_payload() -> dict[str, Any]:
+    return json.loads(load_fixture("danbooru_tags.json"))
+
+
+@pytest.fixture
+def danbooru_tag_payload() -> dict[str, Any]:
+    return json.loads(load_fixture("danbooru_tag.json"))
+
+
+@pytest.fixture
+def danbooru_pools_payload() -> dict[str, Any]:
+    return json.loads(load_fixture("danbooru_pools.json"))
+
+
+@pytest.fixture
+def danbooru_pool_payload() -> dict[str, Any]:
+    return json.loads(load_fixture("danbooru_pool.json"))
+
+
+@pytest.fixture
 def moebooru_post_payload() -> dict[str, Any]:
-    return json.loads(load_fixture("moebooru_post.json"))[0]
+    return json.loads(load_fixture("moebooru_post.json"))
 
 
 @pytest.fixture

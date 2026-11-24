@@ -7,8 +7,8 @@ from boorux import Danbooru
 SAVE_FOLDER = Path(__file__).resolve().parent
 SAVE_FOLDER.mkdir(exist_ok=True, parents=True)
 
-URL = "https://konachan.com/pool/show.json?id=17"
-FIXTURE_NAME = "moebooru_pool.json"
+URL = "https://danbooru.donmai.us/pools/29879.json"
+FIXTURE_NAME = "danbooru_pool.json"
 
 file = SAVE_FOLDER / FIXTURE_NAME
 

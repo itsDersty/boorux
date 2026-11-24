@@ -1,0 +1,68 @@
+[
+    {
+        "id": 12239,
+        "name": "hakurei_reimu",
+        "post_count": 103477,
+        "category": 4,
+        "created_at": "2013-02-28T11:23:52.539-05:00",
+        "updated_at": "2019-08-28T22:33:23.019-04:00",
+        "is_deprecated": false,
+        "words": [
+            "hakurei",
+            "reimu"
+        ]
+    },
+    {
+        "id": 728314,
+        "name": "osana_reimu",
+        "post_count": 176,
+        "category": 3,
+        "created_at": "2013-02-18T21:10:07.135-05:00",
+        "updated_at": "2020-12-05T13:24:18.091-05:00",
+        "is_deprecated": false,
+        "words": [
+            "osana",
+            "reimu"
+        ]
+    },
+    {
+        "id": 427622,
+        "name": "aoki_reimu",
+        "post_count": 26,
+        "category": 1,
+        "created_at": "2013-02-28T16:50:21.845-05:00",
+        "updated_at": "2019-09-01T07:49:29.643-04:00",
+        "is_deprecated": false,
+        "words": [
+            "aoki",
+            "reimu"
+        ]
+    },
+    {
+        "id": 1828736,
+        "name": "variant_reimu",
+        "post_count": 20,
+        "category": 4,
+        "created_at": "2022-08-19T12:50:03.699-04:00",
+        "updated_at": "2022-08-19T12:50:19.602-04:00",
+        "is_deprecated": false,
+        "words": [
+            "variant",
+            "reimu"
+        ]
+    },
+    {
+        "id": 835170,
+        "name": "neko_miko_reimu",
+        "post_count": 16,
+        "category": 3,
+        "created_at": "2013-02-25T02:32:08.296-05:00",
+        "updated_at": "2019-09-02T10:07:52.356-04:00",
+        "is_deprecated": false,
+        "words": [
+            "neko",
+            "miko",
+            "reimu"
+        ]
+    }
+]

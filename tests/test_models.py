@@ -138,12 +138,12 @@ def test_danbooru_post_rating_s_is_sensitive(
     ],
 )
 def test_moebooru_post_zero_timestamps(
-    moebooru_post_payload: dict[str, Any],
+    moebooru_post_payload: list[dict[str, Any]],
     raw_timestamp: Any,
     expected: datetime | None,
 ) -> None:
     post = MoebooruPost.model_validate(
-        moebooru_post_payload
+        moebooru_post_payload[0]
         | {
             "last_noted_at": raw_timestamp,
             "last_commented_at": raw_timestamp,

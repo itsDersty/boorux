@@ -247,3 +247,6 @@ class DanbooruPool(Pool):
 
     post_ids: list[int] = Field(default_factory=list)
     """Ordered list of post IDs included in this pool."""
+
+    post_count: int
+    """Total number of posts in the pool."""
