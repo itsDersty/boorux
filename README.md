@@ -1,33 +1,34 @@
 ![BooruX](assets/boorux_draft.jpg)
 
+[![PyPI version](https://img.shields.io/pypi/v/boorux.svg)](https://pypi.org/pypi/boorux)
 [![Python 3.12+](https://img.shields.io/badge/python-3.12+-blue.svg)](https://www.python.org/downloads/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![Typed: PEP 561](https://img.shields.io/badge/typing-PEP%20561-blue)](https://peps.python.org/pep-0561/)
 [![Code style: Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
 
-Modern, async, strictly-typed Python 3.12+ API client for Booru imageboards (Danbooru, Moebooru, Gelbooru), powered by **HTTPX (HTTP/2)** and **Pydantic v2**.
+Modern, asynchronous, strictly-typed Python API client for Booru imageboards (**Danbooru**, **Moebooru**, and **Gelbooru**), powered by **HTTPX (HTTP/2)** and **Pydantic v2**.
 
 ---
 
-## Features
+## Key Features
 
-- **3-Layer Architecture:** Clean separation between abstract core interfaces, engine implementations (`DanbooruEngine`, `MoebooruEngine`, `GelbooruEngine`), and site presets (`Danbooru`, `Konachan`, `Yandere`, `Sakugabooru`, `Safebooru`).
-- **Unified & Specialized Models:** Consistent base schemas (`Post`, `Comment`, `Tag`, `Pool`) alongside full, engine-specific models (`DanbooruPost`, `MoebooruPost`, `GelbooruPost`, `DanbooruMediaAsset`) validated via Pydantic v2.
-- **Typed Queries with Autocomplete:** Query parameters typed with `TypedDict` and `Unpack`, giving rich IDE autocompletion for filters, ordering literals, and date ranges without opaque kwargs dictionaries.
-- **Runtime Capability Protocols:** Inspect and write polymorphic code against `@runtime_checkable` protocols: `SupportsPosts`, `SupportsComments`, `SupportsTags`, and `SupportsPools`.
-- **Structured Exceptions:** Clear error hierarchy rooted in `BooruXError`, with specialized exceptions for `NotFoundError`, `RateLimitError` (HTTP 429), `CloudflareChallengeError`, and `AuthenticationError` (HTTP 401/403).
-- **HTTP/2 Transport & Dependency Injection:** Connect to imageboards over HTTP/2 with connection pooling, or inject your own custom `httpx.AsyncClient` for proxies, custom headers, or test harnesses.
+- **Unified & Engine-Specific Models:** Consistent base schemas (`Post`, `Comment`, `Tag`, `Pool`) across all imageboards, extended with full engine-specific fields (`DanbooruPost`, `MoebooruPost`, `GelbooruPost`, `DanbooruMediaAsset`) validated via Pydantic v2.
+- **Full IDE Autocomplete for Queries:** Search methods use `TypedDict` + `Unpack` (PEP 692), giving you static type checking and IDE autocomplete for query filters, sorting literals, and date parameters.
+- **Polymorphic Capability Protocols:** Write generic, type-safe code against `@runtime_checkable` protocols (`SupportsPosts`, `SupportsComments`, `SupportsTags`, `SupportsPools`).
+- **Clear Exception Hierarchy:** All API errors map to structured `BooruXError` subclasses (`NotFoundError`, `RateLimitError`, `CloudflareChallengeError`, `AuthenticationError`, `APIError`).
+- **HTTP/2 & Dependency Injection:** Runs on `httpx.AsyncClient` with HTTP/2 enabled by default, or lets you inject your own configured `AsyncClient` for custom proxies, timeouts, headers, or mock transports.
 
 ---
 
 ## Installation
 
-Install using `pip`:
+Using `pip`:
 
 ```bash
 pip install boorux
 ```
 
-Or with `uv`:
+Or using `uv`:
 
 ```bash
 uv add boorux
@@ -39,82 +40,111 @@ uv add boorux
 
 ### Basic Usage
 
-Fetch recent posts using an asynchronous context manager:
+Use any site client as an async context manager:
 
 ```python
 import asyncio
-from boorux import Danbooru
+from boorux import Danbooru, Rating
 
 
 async def main() -> None:
     async with Danbooru() as client:
-        posts = await client.post_list(tags=["hakurei_reimu", "solo"], limit=5)
+        posts = await client.post_list(
+            tags=["hakurei_reimu", "solo"],
+            rating=Rating.GENERAL,
+            limit=5,
+        )
         for post in posts:
-            print(f"#{post.id} [{post.rating}] {post.file_url}")
+            print(f"#{post.id} [{post.rating}] {post.width}x{post.height} -> {post.file_url}")
 
 
 asyncio.run(main())
 ```
 
-### Engine-Specific Fields & Polymorphism
+### Engine-Specific Features
 
-Access site-specific fields with full type safety, or write reusable code against capability protocols:
+Each client returns models tailored to its underlying platform while keeping common fields consistent:
 
 ```python
 import asyncio
-from boorux import Danbooru, Konachan, SupportsPosts
-
-
-async def print_first_post(client: SupportsPosts, tag: str) -> None:
-    # Polymorphic helper accepting any client supporting posts
-    posts = await client.post_list(tags=[tag], limit=1)
-    if posts:
-        post = posts[0]
-        print(f"Post #{post.id}: {post.width}x{post.height}")
+from boorux import Danbooru, Konachan
 
 
 async def main() -> None:
     async with Danbooru() as danbooru:
-        await print_first_post(danbooru, "scenery")
-
-        # Danbooru-specific categorical tag breakdowns and media variants
-        danbooru_posts = await danbooru.post_list(tags=["cat"], limit=1)
-        if danbooru_posts:
-            print("Artists:", danbooru_posts[0].tags_artist)
-            print("Characters:", danbooru_posts[0].tags_character)
+        # Categorized tag lists, media variants, and cursor pagination
+        posts = await danbooru.post_list(tags=["scenery"], before_id=12_400_000, limit=5)
+        if posts:
+            print("Artists:", posts[0].tags_artist)
+            print("Characters:", posts[0].tags_character)
 
     async with Konachan() as konachan:
-        # Moebooru pools include contained posts and computed post IDs
-        pool = await konachan.pool_get(pool_id=556)
-        print(f"Pool '{pool.name}' post IDs:", pool.post_ids)
+        # Moebooru pools return embedded posts and a computed post_ids list
+        pool = await konachan.pool_get(556)
+        print(f"Pool '{pool.name}': {len(pool.posts)} posts, IDs: {pool.post_ids[:5]}")
 
 
 asyncio.run(main())
 ```
 
-### Custom `httpx.AsyncClient` (Proxies & Headers)
+### Polymorphic Code with Protocols
 
-Pass an existing `httpx.AsyncClient` to customize timeouts, configure proxies, or provide specialized user agents:
+Write functions that work across any compatible imageboard, or check optional features at runtime:
+
+```python
+import asyncio
+from boorux import Danbooru, Safebooru, SupportsPools, SupportsPosts
+
+
+async def inspect_board(client: SupportsPosts, tag: str) -> None:
+    posts = await client.post_list(tags=[tag], limit=1)
+    if posts:
+        post = posts[0]
+        print(f"Found #{post.id} ({post.width}x{post.height}): {post.file_url}")
+
+    if isinstance(client, SupportsPools):
+        pools = await client.pool_list(limit=1)
+        print("Supports pools! Latest:", pools[0].name if pools else "none")
+    else:
+        print("This board does not support pools.")
+
+
+async def main() -> None:
+    async with Danbooru() as danbooru, Safebooru() as safebooru:
+        await inspect_board(danbooru, "scenery")
+        await inspect_board(safebooru, "scenery")
+
+
+asyncio.run(main())
+```
+
+### Custom `httpx.AsyncClient` & Mirrors
+
+Pass an external `httpx.AsyncClient` to configure proxies, timeouts, custom `User-Agent` headers (recommended by Danbooru for bots), or alternative transports. When an external client is provided, BooruX will not close it on context exit:
 
 ```python
 import asyncio
 import httpx
-from boorux import Danbooru
+from boorux import Danbooru, Konachan
 
 
 async def main() -> None:
     custom_http = httpx.AsyncClient(
         http2=True,
-        headers={"User-Agent": "MyImageArchiver/1.0 (contact: user@example.com)"},
+        headers={"User-Agent": "MyBot/1.0 (user #12345)"},
         timeout=httpx.Timeout(30.0),
     )
 
-    # When passing an external client, BooruX borrows it without closing it on exit
     async with Danbooru(httpx_client=custom_http) as client:
-        posts = await client.post_list(limit=10)
-        print(f"Fetched {len(posts)} posts")
+        post = await client.post_get(12370421)
+        print(post.file_url)
 
     await custom_http.aclose()
+
+    # Override base_url to use mirrors (e.g., Konachan's SFW mirror)
+    async with Konachan(base_url="https://konachan.net") as sfw_konachan:
+        posts = await sfw_konachan.post_list(tags=["scenery"], limit=5)
+        print(f"Fetched {len(posts)} posts from mirror")
 
 
 asyncio.run(main())
@@ -124,26 +154,27 @@ asyncio.run(main())
 
 ## Supported Sites & Capabilities
 
-| Site | Underlying Engine | Posts | Comments | Tags | Pools |
-| :--- | :--- | :---: | :---: | :---: | :---: |
-| **Danbooru** (`danbooru.donmai.us`) | `DanbooruEngine` | ✅ | ✅ | ✅ | ✅ |
-| **Konachan** (`konachan.com` / `.net`) | `MoebooruEngine` | ✅ | ✅ | ✅ | ✅ |
-| **Yandere** (`yande.re`) | `MoebooruEngine` | ✅ | ✅ | ✅ | ✅ |
-| **Sakugabooru** (`sakugabooru.com`) | `MoebooruEngine` | ✅ | ✅ | ✅ | ✅ |
-| **Safebooru** (`safebooru.org`) | `GelbooruEngine` | ✅ | ⚠️ *List only* | ✅ | ❌ |
+| Site | Default URL | Engine | Posts | Comments | Tags | Pools |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: |
+| **Danbooru** | `danbooru.donmai.us` | `DanbooruEngine` | ✅ | ✅ | ✅ | ✅ |
+| **Konachan** | `konachan.com` | `MoebooruEngine` | ✅ | ✅ | ✅ | ✅ |
+| **Yandere** | `yande.re` | `MoebooruEngine` | ✅ | ✅ | ✅ | ✅ |
+| **Sakugabooru** | `www.sakugabooru.com` | `MoebooruEngine` | ✅ | ✅ | ✅ | ✅ |
+| **Safebooru** | `safebooru.org` | `GelbooruEngine` | ✅ | ⚠️ *List only* | ✅ | ❌ |
 
 > **Note:**
-> - **Safebooru Comments:** Safebooru supports `comment_list`, but does not provide an endpoint for single comment lookup (`comment_get`).
-> - **Safebooru Pools:** Safebooru does not have a pool API (`pool_list` and `pool_get` are not supported).
+> - **Safebooru:** Supports `comment_list`, but does not provide a `comment_get` endpoint or a pools API (`pool_list` / `pool_get`).
+> - **Danbooru Limits:** Unauthenticated users are limited to searching 2 tags per query (registered accounts get 3). System metatags such as `rating:` and `md5:` are exempt from this limit. Maximum page size is `200` for posts and `1000` for other endpoints.
 
 ---
 
-## Error Handling & API Notes
+## Error Handling
 
-All exceptions inherit from `BooruXError`:
+API-level errors raise subclasses of `BooruXError`:
 
 ```python
 import asyncio
+import httpx
 from boorux import (
     APIError,
     AuthenticationError,
@@ -160,43 +191,35 @@ async def main() -> None:
         try:
             post = await client.post_get(999_999_999)
         except NotFoundError:
-            print("Post does not exist.")
+            print("Resource does not exist.")
         except RateLimitError as exc:
-            print(f"Rate limited by {exc.url} (HTTP {exc.status_code})")
+            print(f"Rate limited ({exc.status_code}) at {exc.url}")
         except CloudflareChallengeError as exc:
-            print(f"Cloudflare challenge encountered at {exc.url}")
+            print(f"Blocked by Cloudflare challenge at {exc.url}")
         except AuthenticationError as exc:
-            print(f"Authentication failed: HTTP {exc.status_code}")
+            print(f"Access denied ({exc.status_code}) at {exc.url}")
         except APIError as exc:
-            print(f"HTTP error {exc.status_code} requesting {exc.url}")
+            print(f"API error ({exc.status_code}) at {exc.url}")
         except BooruXError as exc:
-            print(f"BooruX client error: {exc}")
+            print(f"BooruX error: {exc}")
+        except httpx.RequestError as exc:
+            print(f"Network or timeout error: {exc}")
 
 
 asyncio.run(main())
 ```
 
-### Important API Quirks
-
-- **Danbooru Tag Search Limits:** Unauthenticated and free accounts are limited to searching **2 tags** at once. System metatags (`rating:`, `order:`, `md5:`) are free metatags and do not count against this limit.
-- **Konachan Mirrors:** If `https://konachan.com` is inaccessible or blocked in your network, you can switch to the official SFW mirror by passing `base_url`:
-  ```python
-  async with Konachan(base_url="https://konachan.net") as client:
-      ...
-  ```
-- **Cursor Pagination:** Danbooru supports cursor-based pagination via `before_id` and `after_id` in `post_list`:
-  ```python
-  posts = await client.post_list(before_id=1234567, limit=50)
-  ```
+> **Note:** Low-level transport errors (`httpx.RequestError`, timeouts) and schema validation errors (`pydantic.ValidationError`) are propagated directly from `httpx` and `pydantic` rather than being masked.
 
 ---
 
-## Roadmap (Planned for `0.2.0`+)
+## Roadmap
 
-- **Authentication & Write Endpoints:** API key and user hash auth, creating comments, adding tags, favoriting, and uploading media.
-- **Additional Engines & Sites:** Support for `gelbooru.com` (with authentication), and `rule34.xxx`.
-- **Media Download Helpers:** Streaming image and video downloader with concurrent connection pooling and file integrity verification.
-- **Auto-Pagination Helpers:** Asynchronous generators for automatic pagination.
+Planned additions for `0.2.0` and future releases:
+
+- **Authentication & Write Endpoints:** API key and hash authentication, creating comments, voting, and uploading posts.
+- **More Sites:** Support for `gelbooru.com` and `rule34.xxx`.
+- **Built-in Tools (`boorux.tools`):** Streaming media downloader, concurrent batch downloads, and async auto-pagination iterators.
 
 ---
 
