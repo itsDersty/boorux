@@ -8,8 +8,8 @@ from boorux import Danbooru
 SAVE_FOLDER = Path(__file__).resolve().parent
 SAVE_FOLDER.mkdir(exist_ok=True, parents=True)
 
-URL = "https://safebooru.org/index.php?page=dapi&s=comment&q=index&id=52407"
-FIXTURE_NAME = "gelbooru_comment.xml"
+URL = "https://safebooru.org/index.php?page=dapi&s=tag&q=index&name=hakurei_reimu"
+FIXTURE_NAME = "gelbooru_tag.xml"
 FILE_TYPE = "xml"
 
 file = SAVE_FOLDER / FIXTURE_NAME

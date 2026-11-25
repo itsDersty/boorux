@@ -34,7 +34,7 @@ class DanbooruEngine(BaseBooruEngine):
 
         Danbooru limits unauthenticated users to searching at most 2 tags
         simultaneously (3 tags for free accounts). System metatags
-        (such as `rating:`, `order:`, and `md5:`) are exempt from this limit.
+        (such as `rating:`, `score`, `id`, and `md5:`) are exempt from this limit.
         Results are capped at 200 posts per page. Cursor pagination can be
         performed using `before_id` or `after_id`.
 

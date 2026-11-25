@@ -3,7 +3,7 @@ from typing import Any
 import httpx
 import pytest
 
-from boorux.core.enums import Rating
+from boorux.core.enums import Rating, TagCategory
 from boorux.core.exceptions import NotFoundError
 from boorux.core.queries.gelbooru import GelbooruPostOrder
 from boorux.engines import GelbooruEngine
@@ -16,6 +16,20 @@ from tests.conftest import make_mock_client
 )
 def test_process_order(order: GelbooruPostOrder | None, expected: str | None) -> None:
     assert GelbooruEngine._process_order(order) == expected
+
+
+@pytest.mark.parametrize(
+    argnames=("text", "expected"),
+    argvalues=[
+        (None, None),
+        ("tag", "%tag%"),
+        ("*tag*", "%tag%"),
+        ("*tag", "%tag"),
+        ("%tag", "%tag"),
+    ],
+)
+def test_process_wildcard(text: str | None, expected: str | None) -> None:
+    assert GelbooruEngine._process_wildcard(text) == expected
 
 
 async def test_post_list(gelbooru_posts_payload: list[dict[str, Any]]) -> None:
@@ -117,4 +131,68 @@ async def test_comment_list(gelbooru_comments_payload: bytes) -> None:
         )
 
 
-# TODO: End other tests after extending gelbooru query params
+async def test_tag_list(gelbooru_tags_payload: bytes) -> None:
+    def handler(request: httpx.Request) -> httpx.Response:
+        assert request.url.host == "example.com"
+        assert request.url.path == "/index.php"
+        assert dict(request.url.params) == {
+            "page": "dapi",
+            "s": "tag",
+            "q": "index",
+            "name_pattern": "%reimu%",
+        }
+        return httpx.Response(200, content=gelbooru_tags_payload)
+
+    async with make_mock_client(handler) as http_client:
+        engine = GelbooruEngine(
+            httpx_client=http_client, base_url="https://example.com"
+        )
+
+        tags = await engine.tag_list(name_matches="reimu")
+        assert tags[0].id == 43235
+        assert tags[-1].name == "hakurei_reimu"
+        assert tags[-1].category == TagCategory.CHARACTER
+
+
+async def test_tag_get(gelbooru_tag_payload: bytes) -> None:
+    def handler(request: httpx.Request) -> httpx.Response:
+        assert request.url.host == "example.com"
+        assert request.url.path == "/index.php"
+        assert dict(request.url.params) == {
+            "page": "dapi",
+            "s": "tag",
+            "q": "index",
+            "id": "496",
+        }
+        return httpx.Response(200, content=gelbooru_tag_payload)
+
+    async with make_mock_client(handler) as http_client:
+        engine = GelbooruEngine(
+            httpx_client=http_client, base_url="https://example.com"
+        )
+
+        tag = await engine.tag_get(496)
+        assert tag.id == 496
+        assert tag.name == "hakurei_reimu"
+        assert tag.category == TagCategory.CHARACTER
+
+
+async def test_tag_get_not_found() -> None:
+    def handler(request: httpx.Request) -> httpx.Response:
+        assert request.url.host == "example.com"
+        assert request.url.path == "/index.php"
+        assert dict(request.url.params) == {
+            "page": "dapi",
+            "s": "tag",
+            "q": "index",
+            "id": "496",
+        }
+        return httpx.Response(200, content="")
+
+    async with make_mock_client(handler) as http_client:
+        engine = GelbooruEngine(
+            httpx_client=http_client, base_url="https://example.com"
+        )
+
+        with pytest.raises(NotFoundError):
+            await engine.tag_get(496)

@@ -111,9 +111,6 @@ def gelbooru_post_payload() -> list[dict[str, Any]]:
     return json.loads(load_fixture("gelbooru_post.json"))
 
 
-# TODO: just return load_ficutre without json.loads() everywheree
-
-
 @pytest.fixture
 def gelbooru_comments_payload() -> bytes:
     return load_fixture("gelbooru_comments.xml")

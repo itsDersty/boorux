@@ -6,9 +6,12 @@ from boorux.core.exceptions import NotFoundError
 from boorux.core.models.gelbooru import GelbooruComment, GelbooruPost, GelbooruTag
 from boorux.core.queries.base import (
     CommentQuery,
-    TagQuery,
 )
-from boorux.core.queries.gelbooru import GelbooruPostOrder, GelbooruPostQuery
+from boorux.core.queries.gelbooru import (
+    GelbooruPostOrder,
+    GelbooruPostQuery,
+    GelbooruTagQuery,
+)
 from boorux.engines.base import BaseBooruEngine
 
 
@@ -27,6 +30,23 @@ class GelbooruEngine(BaseBooruEngine):
         if not order:
             return None
         return order.replace("_", ":")
+
+    @staticmethod
+    def _process_wildcard(text: str | None) -> str | None:
+        if text is None:
+            return None
+
+        text = text.replace("*", "%")
+        if not text.startswith("%") and not text.endswith("%"):
+            # Check the next comments for details
+            text = f"%{text}%"
+        return text
+        # NOTE: thats such a weird API behaviour
+        # 'reimu' or 'reimu%' -> tags that starts with 'reimu' substring
+        # '%reimu' or '%reimu%' -> tags that contains 'reimu' substring inside
+        # That's obvious - if user wants to get tags starting with 'reimu' it will type 'reimu*'
+        # If wants to get any position - 'reimu' or '*reimu*'
+        # If wants to end with this substring -> '*reimu' -- BUT THAT DOESN'T WORK!
 
     async def post_list(
         self, **query: Unpack[GelbooruPostQuery]
@@ -118,14 +138,15 @@ class GelbooruEngine(BaseBooruEngine):
 
     # NOTE: gelbooru engine doesn't support comment_get!
 
-    async def tag_list(self, **query: Unpack[TagQuery]) -> Sequence[GelbooruTag]:
-        # TODO: Thought about deleting this method here, but found out that safebooru actually supports many other parameters
-        # i will look for gelbooru.com's API documentation instead. Safebooru's one is too outdated
-        # NOTE: Safebooru - gelbooru0.2.0; Gelbooru - gelbooru0.2.5
+    async def tag_list(
+        self, **query: Unpack[GelbooruTagQuery]
+    ) -> Sequence[GelbooruTag]:
+        # NOTE: look for gelbooru.com's API documentation instead. Safebooru's one is too outdated!
+        # Safebooru - gelbooru0.2.0; Gelbooru - gelbooru0.2.5, theres some api differences
         """Fetch a list of tags matching search criteria.
 
         Args:
-            **query: Query parameters matching `TagQuery`.
+            **query: Query parameters matching `GelbooruTagQuery`.
 
         Returns:
             A sequence of `GelbooruTag` objects.
@@ -141,6 +162,8 @@ class GelbooruEngine(BaseBooruEngine):
                 "s": "tag",
                 "q": "index",
                 "id": query.get("id"),
+                "name": query.get("name"),
+                "name_pattern": self._process_wildcard(query.get("name_matches")),
                 "limit": query.get("limit"),
             },
         )

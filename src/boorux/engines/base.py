@@ -20,21 +20,7 @@ from boorux.core.exceptions import (
     RateLimitError,
 )
 
-MOCK_BROWSER_HEADERS = {  # TODO: delete before release!
-    "User-Agent": "Mozilla/5.0 (X11; Linux x86_64; rv:160.0) Gecko/20100101 Firefox/160.0",
-    "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
-    "Accept-Language": "ru-RU,ru;q=0.9,en-US;q=0.8,en;q=0.7",
-    "Accept-Encoding": "gzip, deflate, br, zstd",
-    "Connection": "keep-alive",
-    "Upgrade-Insecure-Requests": "1",
-    "Sec-Fetch-Dest": "document",
-    "Sec-Fetch-Mode": "navigate",
-    "Sec-Fetch-Site": "none",
-    "Sec-Fetch-User": "?1",
-    "Priority": "u=0, i",
-}
-
-CORRECT_HEADER = {"User-Agent": "BooruX/0.1.0"}
+_CORRECT_HEADER = {"User-Agent": "BooruX/0.1.0"}
 
 
 @cache
@@ -102,7 +88,7 @@ class BaseBooruEngine:
         self._owns_client = httpx_client is None
         self.httpx_client = httpx_client or AsyncClient(
             http2=True,
-            headers=CORRECT_HEADER,
+            headers=_CORRECT_HEADER,
         )
 
     async def __aenter__(self) -> Self:
