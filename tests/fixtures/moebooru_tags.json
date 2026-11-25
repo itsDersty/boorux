@@ -1,0 +1,51 @@
+[
+    {
+        "id": 30,
+        "name": "hakurei_reimu",
+        "count": 2516,
+        "type": 4,
+        "ambiguous": false
+    },
+    {
+        "id": 111990,
+        "name": "reimusan_(jotti)",
+        "count": 32,
+        "type": 4,
+        "ambiguous": false
+    },
+    {
+        "id": 133194,
+        "name": "reimu_endou",
+        "count": 8,
+        "type": 4,
+        "ambiguous": false
+    },
+    {
+        "id": 53345,
+        "name": "reimu_nimutyuu",
+        "count": 1,
+        "type": 1,
+        "ambiguous": false
+    },
+    {
+        "id": 111769,
+        "name": "reimu_hanayo",
+        "count": 1,
+        "type": 4,
+        "ambiguous": false
+    },
+    {
+        "id": 94446,
+        "name": "reimu",
+        "count": 0,
+        "type": 0,
+        "ambiguous": false
+    },
+    {
+        "id": 111768,
+        "name": "hanayo_reimu",
+        "count": 0,
+        "type": 4,
+        "ambiguous": false
+    }
+]

@@ -7,14 +7,14 @@ from boorux import Danbooru
 SAVE_FOLDER = Path(__file__).resolve().parent
 SAVE_FOLDER.mkdir(exist_ok=True, parents=True)
 
-URL = "https://danbooru.donmai.us/pools/29879.json"
-FIXTURE_NAME = "danbooru_pool.json"
+URL = "https://konachan.com/comment/show.json?id=1001"
+FIXTURE_NAME = "moebooru_comment.json"
 
 file = SAVE_FOLDER / FIXTURE_NAME
 
 
 async def main() -> None:
-    print("Start")  # ruff: ignore[print]
+    print("Start", URL)  # ruff: ignore[print]
     async with Danbooru() as d:  # lets use client's httpx_client for headers
         resp = await d.httpx_client.get(URL)
         resp.raise_for_status()
