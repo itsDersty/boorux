@@ -99,3 +99,31 @@ def moebooru_pools_payload() -> list[dict[str, Any]]:
 @pytest.fixture
 def moebooru_pool_payload() -> dict[str, Any]:
     return json.loads(load_fixture("moebooru_pool.json"))
+
+
+@pytest.fixture
+def gelbooru_posts_payload() -> list[dict[str, Any]]:
+    return json.loads(load_fixture("gelbooru_posts.json"))
+
+
+@pytest.fixture
+def gelbooru_post_payload() -> list[dict[str, Any]]:
+    return json.loads(load_fixture("gelbooru_post.json"))
+
+
+# TODO: just return load_ficutre without json.loads() everywheree
+
+
+@pytest.fixture
+def gelbooru_comments_payload() -> bytes:
+    return load_fixture("gelbooru_comments.xml")
+
+
+@pytest.fixture
+def gelbooru_tags_payload() -> bytes:
+    return load_fixture("gelbooru_tags.xml")
+
+
+@pytest.fixture
+def gelbooru_tag_payload() -> bytes:
+    return load_fixture("gelbooru_tag.xml")

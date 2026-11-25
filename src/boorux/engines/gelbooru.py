@@ -119,6 +119,9 @@ class GelbooruEngine(BaseBooruEngine):
     # NOTE: gelbooru engine doesn't support comment_get!
 
     async def tag_list(self, **query: Unpack[TagQuery]) -> Sequence[GelbooruTag]:
+        # TODO: Thought about deleting this method here, but found out that safebooru actually supports many other parameters
+        # i will look for gelbooru.com's API documentation instead. Safebooru's one is too outdated
+        # NOTE: Safebooru - gelbooru0.2.0; Gelbooru - gelbooru0.2.5
         """Fetch a list of tags matching search criteria.
 
         Args:
