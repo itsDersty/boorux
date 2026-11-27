@@ -14,7 +14,7 @@ class Safebooru(GelbooruEngine):
     Examples:
         ```python
         async with Safebooru() as client:
-            posts = await client.post_list(tags=["scenery"], limit=10)
+            posts = await client.post_list(tags=["forest"], limit=10)
         ```
     """
 

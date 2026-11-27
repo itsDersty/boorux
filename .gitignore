@@ -15,6 +15,9 @@ wheels/
 htmlcov/
 .pytest_cache/
 
+# Docs
+site/
+
 # Some dev files
 .temp/
 LOCALNOTES.md

@@ -1,4 +1,4 @@
-![BooruX](assets/boorux_draft.jpg)
+![BooruX](assets/boorux_banner.jpg)
 
 [![PyPI version](https://img.shields.io/pypi/v/boorux.svg)](https://pypi.org/pypi/boorux)
 [![Python 3.12+](https://img.shields.io/badge/python-3.12+-blue.svg)](https://www.python.org/downloads/)
@@ -6,7 +6,7 @@
 [![Typed: PEP 561](https://img.shields.io/badge/typing-PEP%20561-blue)](https://peps.python.org/pep-0561/)
 [![Code style: Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
 
-Modern, asynchronous, strictly-typed Python API client for Booru imageboards (**Danbooru**, **Moebooru**, and **Gelbooru**), powered by **HTTPX (HTTP/2)** and **Pydantic v2**.
+A unified, async, type-safe Python client for Booru imageboards (Danbooru, Moebooru, Gelbooru), built with HTTPX and Pydantic v2.
 
 ---
 
@@ -73,14 +73,13 @@ from boorux import Danbooru, Konachan
 async def main() -> None:
     async with Danbooru() as danbooru:
         # Categorized tag lists, media variants, and cursor pagination
-        posts = await danbooru.post_list(tags=["scenery"], before_id=12_400_000, limit=5)
+        posts = await danbooru.post_list(tags=["forest"], before_id=12_400_000, limit=5)
         if posts:
             print("Artists:", posts[0].tags_artist)
             print("Characters:", posts[0].tags_character)
 
     async with Konachan() as konachan:
-        # Moebooru pools return embedded posts and a computed post_ids list
-        pool = await konachan.pool_get(556)
+        pool = await konachan.pool_get(17)
         print(f"Pool '{pool.name}': {len(pool.posts)} posts, IDs: {pool.post_ids[:5]}")
 
 
@@ -111,8 +110,8 @@ async def inspect_board(client: SupportsPosts, tag: str) -> None:
 
 async def main() -> None:
     async with Danbooru() as danbooru, Safebooru() as safebooru:
-        await inspect_board(danbooru, "scenery")
-        await inspect_board(safebooru, "scenery")
+        await inspect_board(danbooru, "forest")
+        await inspect_board(safebooru, "forest")
 
 
 asyncio.run(main())
@@ -143,7 +142,7 @@ async def main() -> None:
 
     # Override base_url to use mirrors (e.g., Konachan's SFW mirror)
     async with Konachan(base_url="https://konachan.net") as sfw_konachan:
-        posts = await sfw_konachan.post_list(tags=["scenery"], limit=5)
+        posts = await sfw_konachan.post_list(tags=["forest"], limit=5)
         print(f"Fetched {len(posts)} posts from mirror")
 
 
@@ -164,7 +163,7 @@ asyncio.run(main())
 
 > **Note:**
 > - **Safebooru:** Supports `comment_list`, but does not provide a `comment_get` endpoint or a pools API (`pool_list` / `pool_get`).
-> - **Danbooru Limits:** Unauthenticated users are limited to searching 2 tags per query (registered accounts get 3). System metatags such as `rating:` and `md5:` are exempt from this limit. Maximum page size is `200` for posts and `1000` for other endpoints.
+> - **Danbooru Limits:** Unauthenticated users are limited to searching 2 tags per query (registered accounts get 3). System metatags such as `rating:`, `score`, `id`, and `md5:` are exempt from this limit. Maximum page size is `200` for posts and `1000` for other endpoints.
 
 ---
 
@@ -215,7 +214,7 @@ asyncio.run(main())
 
 ## Roadmap
 
-Planned additions for `0.2.0` and future releases:
+Planned additions for future releases:
 
 - **Authentication & Write Endpoints:** API key and hash authentication, creating comments, voting, and uploading posts.
 - **More Sites:** Support for `gelbooru.com` and `rule34.xxx`.

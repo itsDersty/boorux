@@ -9,7 +9,7 @@ class Danbooru(DanbooruEngine):
 
     Notes:
         - Unauthenticated and free users are limited to 2 search tags per query.
-          Metatags (e.g. `rating:`, `order:`, `md5:`) are free and exempt from this limit.
+          Metatags (e.g. `rating:`, `score`, `id`, and `md5:`) are free and exempt from this limit.
         - Strict rate limiting applies; requests exceeding thresholds will raise
           `RateLimitError` (HTTP 429).
         - Maximum results per page is 200.

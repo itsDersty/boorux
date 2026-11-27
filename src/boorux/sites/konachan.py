@@ -11,7 +11,7 @@ class Konachan(MoebooruEngine):
     Examples:
         ```python
         async with Konachan(base_url="https://konachan.net") as client:
-            posts = await client.post_list(tags=["scenery"], limit=10)
+            posts = await client.post_list(tags=["forest"], limit=10)
         ```
     """
 
