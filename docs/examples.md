@@ -23,7 +23,9 @@ async def main() -> None:
             limit=3,
         )
         for post in posts:
-            print(f"[Danbooru #{post.id}] score={post.score}, artists={post.tags_artist}")
+            print(
+                f"[Danbooru #{post.id}] score={post.score}, artists={post.tags_artist}"
+            )
 
     # Konachan (Moebooru): high-res JPEG URLs and file sizes
     async with Konachan() as konachan:
@@ -34,7 +36,9 @@ async def main() -> None:
             limit=3,
         )
         for post in posts:
-            print(f"[Konachan #{post.id}] original={post.file_url}, jpeg={post.jpeg_url}")
+            print(
+                f"[Konachan #{post.id}] original={post.file_url}, jpeg={post.jpeg_url}"
+            )
 
     # Safebooru (Gelbooru): SFW board with unified Rating and uploader_name
     async with Safebooru() as safebooru:
@@ -44,7 +48,9 @@ async def main() -> None:
             limit=3,
         )
         for post in posts:
-            print(f"[Safebooru #{post.id}] uploader={post.uploader_name}, url={post.file_url}")
+            print(
+                f"[Safebooru #{post.id}] uploader={post.uploader_name}, url={post.file_url}"
+            )
 
 
 asyncio.run(main())
@@ -138,7 +144,9 @@ async def main() -> None:
 
     # Danbooru: filter pools and fetch posts using the pool:<id> metatag
     async with Danbooru() as danbooru:
-        pools = await danbooru.pool_list(name_contains="yuyuko", category="series", limit=1)
+        pools = await danbooru.pool_list(
+            name_contains="yuyuko", category="series", limit=1
+        )
         if pools:
             pool = await danbooru.pool_get(pools[0].id)
             print(f"Danbooru pool '{pool.name}' has {pool.post_count} posts")
@@ -173,7 +181,9 @@ async def main() -> None:
 
         comments = await danbooru.comment_list(post_id=1, limit=5)
         for comment in comments:
-            print(f"Comment #{comment.id} by user #{comment.creator_id}: {comment.body[:60]}")
+            print(
+                f"Comment #{comment.id} by user #{comment.creator_id}: {comment.body[:60]}"
+            )
 
     # Konachan: substring tag matching works with or without '*'
     async with Konachan() as konachan:
@@ -288,7 +298,9 @@ async def main() -> None:
                 print(f"Network or timeout failure: {exc}")
 
         # Switch Konachan to its SFW mirror
-        async with Konachan(base_url="https://konachan.net", httpx_client=custom_http) as sfw:
+        async with Konachan(
+            base_url="https://konachan.net", httpx_client=custom_http
+        ) as sfw:
             posts = await sfw.post_list(tags=["forest"], limit=3)
             print(f"Mirror returned {len(posts)} posts")
     finally:
@@ -312,7 +324,9 @@ from urllib.parse import urlsplit
 from boorux import Konachan, Rating
 
 
-async def download_post(client: Konachan, post_id: int, output_dir: Path) -> Path | None:
+async def download_post(
+    client: Konachan, post_id: int, output_dir: Path
+) -> Path | None:
     post = await client.post_get(post_id)
     if post.file_url is None:
         return None

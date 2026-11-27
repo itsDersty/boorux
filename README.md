@@ -55,7 +55,9 @@ async def main() -> None:
             limit=5,
         )
         for post in posts:
-            print(f"#{post.id} [{post.rating}] {post.width}x{post.height} -> {post.file_url}")
+            print(
+                f"#{post.id} [{post.rating}] {post.width}x{post.height} -> {post.file_url}"
+            )
 
 
 asyncio.run(main())
