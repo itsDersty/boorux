@@ -1,0 +1,58 @@
+name: Bug Report
+description: Report a bug, parsing failure, or unexpected API behavior
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: Thanks for taking the time to report a bug in BooruX!
+  - type: dropdown
+    id: site
+    attributes:
+      label: Site / Engine
+      options:
+        - Danbooru
+        - Konachan
+        - Yandere
+        - Sakugabooru
+        - Safebooru
+        - Custom engine instance
+    validations:
+      required: true
+  - type: input
+    id: boorux_version
+    attributes:
+      label: BooruX Version
+      placeholder: "0.1.0"
+    validations:
+      required: true
+  - type: input
+    id: python_version
+    attributes:
+      label: Python Version
+      placeholder: "3.12.15"
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: Describe the bug
+      description: A clear description of what went wrong and what you expected to happen.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Minimal Reproducible Example
+      description: Paste a short Python snippet that reproduces the issue.
+      render: python
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Traceback / Error Output
+      description: Paste the full traceback or validation error (include post/tag ID if relevant).
+      render: shell
+    validations:
+      required: true

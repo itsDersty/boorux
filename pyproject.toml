@@ -33,16 +33,23 @@ classifiers = [
     "Intended Audience :: Developers",
     "License :: OSI Approved :: MIT License",
     "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3 :: Only",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
     "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
+    "Topic :: Internet :: WWW/HTTP",
+    "Topic :: Multimedia :: Graphics",
+    "Topic :: Software Development :: Libraries :: Python Modules",
     "Typing :: Typed",
 ]
 
 [project.urls]
 Homepage = "https://github.com/itsDersty/boorux"
+Documentation = "https://boorux.readthedocs.io"
 Repository = "https://github.com/itsDersty/boorux"
 Issues = "https://github.com/itsDersty/boorux/issues"
+Changelog = "https://github.com/itsDersty/boorux/releases"
 
 [build-system]
 requires = ["uv_build>=0.13.5,<0.14.0"]

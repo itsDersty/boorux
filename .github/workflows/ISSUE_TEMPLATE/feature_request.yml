@@ -1,0 +1,40 @@
+name: Feature Request
+description: Suggest a new site, engine, query parameter, or tool
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: dropdown
+    id: category
+    attributes:
+      label: Request Type
+      options:
+        - New site preset
+        - New booru engine
+        - New API endpoint or query field
+        - Utility / Tool
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: Description
+      description: Explain what you would like added and what problem it solves.
+    validations:
+      required: true
+  - type: input
+    id: docs_url
+    attributes:
+      label: API Documentation URL
+      description: If requesting a new site or endpoint, link to its official API documentation.
+      placeholder: "https://example.com/wiki_pages/help:api"
+    validations:
+      required: false
+  - type: textarea
+    id: example
+    attributes:
+      label: Proposed Usage
+      description: Show how you expect this feature to look in Python code.
+      render: python
+    validations:
+      required: false

@@ -217,7 +217,7 @@ asyncio.run(main())
 Planned additions for future releases:
 
 - **Authentication & Write Endpoints:** API key and hash authentication, creating comments, voting, and uploading posts.
-- **More Sites:** Support for `gelbooru.com` and `rule34.xxx`.
+- **More Sites:** Wider booru sites support.
 - **Built-in Tools (`boorux.tools`):** Streaming media downloader, concurrent batch downloads, and async auto-pagination iterators.
 
 ---
