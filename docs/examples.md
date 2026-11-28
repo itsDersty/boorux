@@ -17,7 +17,7 @@ async def main() -> None:
     # Danbooru: categorized tags, fav_count, and media variants
     async with Danbooru() as danbooru:
         posts = await danbooru.post_list(
-            tags=["hakurei_reimu", "solo"],
+            tags=["hakurei_reimu"],
             rating=Rating.GENERAL,
             order="score",
             limit=3,
@@ -66,7 +66,9 @@ For deep traversal on Danbooru, cursor pagination (`before_id` / `after_id`) avo
 
 ```python
 import asyncio
-from boorux import Danbooru, DanbooruPost, Rating
+
+from boorux.core.models.danbooru import DanbooruPost
+from boorux import Danbooru, Rating
 
 
 async def fetch_recent_posts(target_count: int = 50) -> list[DanbooruPost]:
