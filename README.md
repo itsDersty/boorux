@@ -1,9 +1,11 @@
 <img src="https://github.com/itsDersty/boorux/blob/main/assets/boorux_banner.jpg?raw=true">
 
 [![PyPI version](https://img.shields.io/pypi/v/boorux.svg)](https://pypi.org/pypi/boorux)
-[![Python 3.12+](https://img.shields.io/badge/python-3.12+-blue.svg)](https://www.python.org/downloads/)
+[![CI](https://img.shields.io/github/actions/workflow/status/itsDersty/boorux/ci.yml?branch=main&label=CI)](https://github.com/itsDersty/boorux/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Typed: PEP 561](https://img.shields.io/badge/typing-PEP%20561-blue)](https://peps.python.org/pep-0561/)
+[![Coverage](https://img.shields.io/codecov/c/github/itsDersty/boorux)](https://codecov.io/gh/itsDersty/boorux)
+[![Docs](https://readthedocs.org/projects/boorux/badge/?version=latest)](https://boorux.readthedocs.io/en/latest/)
 [![Code style: Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
 
 A unified, async, type-safe Python client for Booru imageboards (Danbooru, Moebooru, Gelbooru), built with HTTPX and Pydantic v2.
