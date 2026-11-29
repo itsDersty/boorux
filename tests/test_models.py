@@ -179,6 +179,7 @@ def test_moebooru_pool_post_ids(moebooru_pool_payload: dict[str, Any]) -> None:
         21651,
     ]
 
+
 @pytest.mark.parametrize(
     ("raw_source", "expected"),
     [

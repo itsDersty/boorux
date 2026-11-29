@@ -73,7 +73,7 @@ class Post(BaseModel):
     @field_validator("source", mode="before")
     @classmethod
     def _validate_source(cls, source: Any) -> Any:
-        if source == "":
+        if isinstance(source, str) and not source:
             return None
         return source
 
