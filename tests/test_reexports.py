@@ -5,6 +5,8 @@ from boorux.core.models import (
     GelbooruPost,
     MoebooruPoolDetail,
     Post,
+)
+from boorux.core.models import (
     __all__ as models_all,
 )
 from boorux.core.models.base import Post as DeepPost
@@ -12,6 +14,8 @@ from boorux.core.queries import (
     DanbooruPostOrder,
     DanbooruPostQuery,
     PostQuery,
+)
+from boorux.core.queries import (
     __all__ as queries_all,
 )
 from boorux.core.queries.danbooru import DanbooruPostQuery as DeepDanbooruPostQuery

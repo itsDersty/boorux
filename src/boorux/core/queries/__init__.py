@@ -19,9 +19,6 @@ from .moebooru import (
 
 __all__ = [
     "CommentQuery",
-    "PoolQuery",
-    "PostQuery",
-    "TagQuery",
     "DanbooruCommentQuery",
     "DanbooruDate",
     "DanbooruPoolQuery",
@@ -35,4 +32,7 @@ __all__ = [
     "MoebooruPostOrder",
     "MoebooruPostQuery",
     "MoebooruTagQuery",
+    "PoolQuery",
+    "PostQuery",
+    "TagQuery",
 ]

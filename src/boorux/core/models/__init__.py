@@ -21,9 +21,6 @@ from .moebooru import (
 
 __all__ = [
     "Comment",
-    "Pool",
-    "Post",
-    "Tag",
     "DanbooruComment",
     "DanbooruMediaAsset",
     "DanbooruMediaVariant",
@@ -39,4 +36,7 @@ __all__ = [
     "MoebooruPoolPost",
     "MoebooruPost",
     "MoebooruTag",
+    "Pool",
+    "Post",
+    "Tag",
 ]
