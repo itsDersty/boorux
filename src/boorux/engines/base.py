@@ -3,6 +3,7 @@ from collections.abc import Sequence
 from datetime import date
 from functools import cache
 from http import HTTPStatus
+from importlib.metadata import PackageNotFoundError, version
 from types import TracebackType
 from typing import Any, ClassVar, Self, overload
 from xml.etree import ElementTree as ET
@@ -20,7 +21,14 @@ from boorux.core.exceptions import (
     RateLimitError,
 )
 
-_CORRECT_HEADER = {"User-Agent": "BooruX/0.1.0"}
+try:
+    _VERSION = version("boorux")
+except PackageNotFoundError:
+    _VERSION = "unknown"
+
+_DEFAULT_HEADERS = {
+    "User-Agent": f"BooruX/{_VERSION} (https://github.com/itsDersty/boorux)"
+}
 
 
 @cache
@@ -88,7 +96,7 @@ class BaseBooruEngine:
         self._owns_client = httpx_client is None
         self.httpx_client = httpx_client or AsyncClient(
             http2=True,
-            headers=_CORRECT_HEADER,
+            headers=_DEFAULT_HEADERS,
         )
 
     async def __aenter__(self) -> Self:
