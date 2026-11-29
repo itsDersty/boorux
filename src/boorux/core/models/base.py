@@ -70,6 +70,13 @@ class Post(BaseModel):
             return 0
         return raw_score
 
+    @field_validator("source", mode="before")
+    @classmethod
+    def _validate_source(cls, source: Any) -> Any:
+        if isinstance(source, str) and not source:
+            return None
+        return source
+
     @field_validator("parent_id", mode="before")
     @classmethod
     def _validate_parent_id(cls, parent_id: Any) -> Any:
