@@ -178,3 +178,23 @@ def test_moebooru_pool_post_ids(moebooru_pool_payload: dict[str, Any]) -> None:
         21649,
         21651,
     ]
+
+@pytest.mark.parametrize(
+    ("raw_source", "expected"),
+    [
+        ("", None),
+        (None, None),
+        ("https://example.com/a.png", "https://example.com/a.png"),
+    ],
+)
+def test_post_source_empty_string_becomes_none(
+    raw_source: Any, expected: str | None
+) -> None:
+    post = Post(
+        id=1,
+        height=100,
+        width=100,
+        rating=Rating.GENERAL,
+        source=raw_source,
+    )
+    assert post.source == expected
