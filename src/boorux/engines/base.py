@@ -55,43 +55,11 @@ def _xml_to_dict(element: Element) -> dict[str, Any]:
     return data
 
 
-class BaseBooruEngine:
-    """Base class for all booru API client engines.
-
-    Provides HTTP transport management via `httpx.AsyncClient`, response parsing
-    and model validation via Pydantic, tag formatting, and unified error mapping.
-
-    When used as an async context manager (`async with`), the engine automatically
-    manages the lifecycle of its internal HTTP client. If an existing `httpx_client`
-    is passed in, the engine will borrow it without closing it on context exit.
-
-    Args:
-        httpx_client: Optional external `httpx.AsyncClient` instance to use for
-            HTTP requests. If `None`, a new HTTP/2-enabled client is created.
-        base_url: Base URL of the booru site. If omitted, falls back to the
-            `base_url` attribute defined on the subclass.
-
-    Raises:
-        ValueError: If `base_url` is neither provided as an argument nor defined
-            on the class.
-    """
-
-    base_url: str
-    """Base URL of the target booru service."""
-
-    rating_names: ClassVar[dict[Rating, str]]
-    """Mapping of unified `Rating` enum members to engine-specific string tokens."""
-
+class _Requester:
     def __init__(
-        self, *, httpx_client: AsyncClient | None = None, base_url: str | None = None
+        self, *, httpx_client: AsyncClient | None = None, base_url: str
     ) -> None:
-        resolved_url = base_url or getattr(type(self), "base_url", None)
-        if not resolved_url:
-            raise ValueError(
-                "base_url must be provided either on the class or in __init__"
-            )
-
-        self.base_url = resolved_url.rstrip("/")
+        self.base_url = base_url
 
         self._owns_client = httpx_client is None
         self.httpx_client = httpx_client or AsyncClient(
@@ -118,31 +86,6 @@ class BaseBooruEngine:
         if self._owns_client:
             await self.httpx_client.aclose()
 
-    def _build_tags(
-        self,
-        *,
-        tags: list[str] | None = None,
-        rating: Rating | None = None,
-        metatags: dict[str, Any] | None = None,
-    ) -> str | None:
-        result = tags.copy() if tags else []
-        if rating:
-            result.append(f"rating:{self.rating_names[rating]}")
-
-        if metatags:
-            for key, value in metatags.items():
-                if value is None:
-                    continue
-                if isinstance(value, date):
-                    formatted = value.strftime("%Y-%m-%d")
-                elif isinstance(value, bool):
-                    formatted = str(value).lower()  # True to true; False to false
-                else:
-                    formatted = str(value)
-                result.append(f"{key}:{formatted}")
-
-        return " ".join(result) or None
-
     @staticmethod
     def _clean_params(params: dict[str, Any]) -> dict[str, Any]:
         cleaned: dict[str, Any] = {}
@@ -152,7 +95,7 @@ class BaseBooruEngine:
             cleaned[k] = v.strftime("%Y-%m-%d") if isinstance(v, date) else v
         return cleaned
 
-    async def _get(self, url: str, *, params: dict[str, Any] | None = None) -> Response:
+    async def get(self, url: str, *, params: dict[str, Any] | None = None) -> Response:
         if not url.startswith(("https://", "http://")):
             url = self.base_url + url
         if params:
@@ -186,23 +129,23 @@ class BaseBooruEngine:
         return response
 
     @overload
-    async def _get_json[T: BaseModel | Sequence[BaseModel]](
+    async def get_json[T: BaseModel | Sequence[BaseModel]](
         self, url: str, *, params: dict[str, Any] | None = None, model: type[T]
     ) -> T: ...
 
     @overload
-    async def _get_json(
+    async def get_json(
         self, url: str, *, params: dict[str, Any] | None = None
     ) -> Any: ...
 
-    async def _get_json[T: BaseModel | Sequence[BaseModel]](
+    async def get_json[T: BaseModel | Sequence[BaseModel]](
         self,
         url: str,
         *,
         params: dict[str, Any] | None = None,
         model: type[T] | None = None,
     ) -> Any:
-        response = await self._get(url, params=params)
+        response = await self.get(url, params=params)
         if not response.content:
             if not model:
                 return None
@@ -218,7 +161,7 @@ class BaseBooruEngine:
         return response.json()
 
     @overload
-    async def _get_xml[T: BaseModel | Sequence[BaseModel]](
+    async def get_xml[T: BaseModel | Sequence[BaseModel]](
         self,
         url: str,
         *,
@@ -227,21 +170,21 @@ class BaseBooruEngine:
     ) -> T: ...
 
     @overload
-    async def _get_xml(
+    async def get_xml(
         self,
         url: str,
         *,
         params: dict[str, Any] | None = None,
     ) -> Element | None: ...
 
-    async def _get_xml[T: BaseModel | Sequence[BaseModel]](
+    async def get_xml[T: BaseModel | Sequence[BaseModel]](
         self,
         url: str,
         *,
         params: dict[str, Any] | None = None,
         model: type[T] | None = None,
     ) -> Any:
-        response = await self._get(url, params=params)
+        response = await self.get(url, params=params)
         origin = typing.get_origin(model) if model else None
         is_sequence = origin is not None and issubclass(origin, Sequence)
 
@@ -263,3 +206,99 @@ class BaseBooruEngine:
         )
         adapter: TypeAdapter[T] = _get_adapter(model)
         return adapter.validate_python(payload)
+
+
+class _BaseResource:  # ruff: ignore[class-as-data-structure]
+    """TODO: Add docstring."""
+
+    def __init__(self, requester: _Requester) -> None:
+        self._req = requester
+
+
+class _BasePostsResource(_BaseResource):
+    rating_names: ClassVar[dict[Rating, str]]
+
+    def _build_tags(
+        self,
+        *,
+        tags: list[str] | None = None,
+        rating: Rating | None = None,
+        metatags: dict[str, Any] | None = None,
+    ) -> str | None:
+        result = tags.copy() if tags else []
+        if rating:
+            result.append(f"rating:{self.rating_names[rating]}")
+
+        if metatags:
+            for key, value in metatags.items():
+                if value is None:
+                    continue
+                if isinstance(value, date):
+                    formatted = value.strftime("%Y-%m-%d")
+                elif isinstance(value, bool):
+                    formatted = str(value).lower()  # True to true; False to false
+                else:
+                    formatted = str(value)
+                result.append(f"{key}:{formatted}")
+
+        return " ".join(result) or None
+
+
+class BaseBooruEngine:
+    """Base class for all booru API client engines.
+
+    Provides HTTP transport management via `httpx.AsyncClient`, response parsing
+    and model validation via Pydantic, tag formatting, and unified error mapping.
+
+    When used as an async context manager (`async with`), the engine automatically
+    manages the lifecycle of its internal HTTP client. If an existing `httpx_client`
+    is passed in, the engine will borrow it without closing it on context exit.
+
+    Args:
+        httpx_client: Optional external `httpx.AsyncClient` instance to use for
+            HTTP requests. If `None`, a new HTTP/2-enabled client is created.
+        base_url: Base URL of the booru site. If omitted, falls back to the
+            `base_url` attribute defined on the subclass.
+
+    Raises:
+        ValueError: If `base_url` is neither provided as an argument nor defined
+            on the class.
+    """
+
+    base_url: str
+    """Base URL of the target booru service."""
+
+    rating_names: ClassVar[dict[Rating, str]]
+    """Mapping of unified `Rating` enum members to engine-specific string tokens."""
+
+    def __init__(
+        self,
+        *,
+        httpx_client: AsyncClient | None = None,
+        base_url: str | None = None,  # TODO: add headers and cookies args
+    ) -> None:
+        resolved_url = base_url or getattr(type(self), "base_url", None)
+        if not resolved_url:
+            raise ValueError(
+                "base_url must be provided either on the class or in __init__"
+            )
+        resolved_url = resolved_url.rstrip("/")
+
+        self.base_url = resolved_url
+        self.requester = _Requester(httpx_client=httpx_client, base_url=resolved_url)
+
+    async def __aenter__(self) -> Self:
+        await self.requester.__aenter__()
+        return self
+
+    async def __aexit__(
+        self,
+        exc_type: type[BaseException] | None,
+        exc_val: BaseException | None,
+        exc_tb: TracebackType | None,
+    ) -> None:
+        await self.requester.__aexit__(exc_type, exc_val, exc_tb)
+
+    async def aclose(self) -> None:
+        """Close the underlying HTTP client session if owned by this instance."""
+        await self.requester.aclose()

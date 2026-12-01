@@ -1,5 +1,9 @@
+import warnings
 from collections.abc import Sequence
+from functools import cached_property
 from typing import ClassVar, Unpack
+
+from typing_extensions import deprecated
 
 from boorux.core.enums import Rating
 from boorux.core.models.danbooru import (
@@ -14,11 +18,11 @@ from boorux.core.queries.danbooru import (
     DanbooruPostQuery,
     DanbooruTagQuery,
 )
-from boorux.engines.base import BaseBooruEngine
+from boorux.engines.base import BaseBooruEngine, _BasePostsResource, _BaseResource
 
 
-class DanbooruEngine(BaseBooruEngine):
-    """Engine for interacting with Danbooru-based imageboards."""
+class _DanbooruPostsResource(_BasePostsResource):
+    """TODO: Add docstrings."""
 
     rating_names: ClassVar = {
         Rating.GENERAL: "general",
@@ -27,9 +31,7 @@ class DanbooruEngine(BaseBooruEngine):
         Rating.EXPLICIT: "explicit",
     }
 
-    async def post_list(
-        self, **query: Unpack[DanbooruPostQuery]
-    ) -> Sequence[DanbooruPost]:
+    async def list(self, **query: Unpack[DanbooruPostQuery]) -> Sequence[DanbooruPost]:
         """Fetch a list of posts matching search tags and filters.
 
         Danbooru limits unauthenticated users to searching at most 2 tags
@@ -53,7 +55,7 @@ class DanbooruEngine(BaseBooruEngine):
         elif (after_id := query.get("after_id")) is not None:
             page = f"a{after_id}"
 
-        return await self._get_json(
+        return await self._req.get_json(
             "/posts.json",
             model=Sequence[DanbooruPost],
             params={
@@ -67,7 +69,7 @@ class DanbooruEngine(BaseBooruEngine):
             },
         )
 
-    async def post_get(self, post_id: int) -> DanbooruPost:
+    async def get(self, post_id: int) -> DanbooruPost:
         """Fetch a single post by its ID.
 
         Args:
@@ -80,9 +82,11 @@ class DanbooruEngine(BaseBooruEngine):
             NotFoundError: If no post with the given `post_id` is found.
             APIError: If the server returns an unexpected error response.
         """
-        return await self._get_json(f"/posts/{post_id}.json", model=DanbooruPost)
+        return await self._req.get_json(f"/posts/{post_id}.json", model=DanbooruPost)
 
-    async def comment_list(
+
+class _DanbooruCommentsResource(_BaseResource):
+    async def list(
         self, **query: Unpack[DanbooruCommentQuery]
     ) -> Sequence[DanbooruComment]:
         """Fetch a list of comments matching query filters.
@@ -96,7 +100,7 @@ class DanbooruEngine(BaseBooruEngine):
         Raises:
             APIError: If the server returns an unexpected error response.
         """
-        return await self._get_json(
+        return await self._req.get_json(
             "/comments.json",
             model=Sequence[DanbooruComment],
             params={
@@ -119,7 +123,7 @@ class DanbooruEngine(BaseBooruEngine):
             },
         )
 
-    async def comment_get(self, comment_id: int) -> DanbooruComment:
+    async def get(self, comment_id: int) -> DanbooruComment:
         """Fetch a single comment by its ID.
 
         Args:
@@ -132,13 +136,13 @@ class DanbooruEngine(BaseBooruEngine):
             NotFoundError: If no comment with the given `comment_id` is found.
             APIError: If the server returns an unexpected error response.
         """
-        return await self._get_json(
+        return await self._req.get_json(
             f"/comments/{comment_id}.json", model=DanbooruComment
         )
 
-    async def tag_list(
-        self, **query: Unpack[DanbooruTagQuery]
-    ) -> Sequence[DanbooruTag]:
+
+class _DanbooruTagsResource(_BaseResource):
+    async def list(self, **query: Unpack[DanbooruTagQuery]) -> Sequence[DanbooruTag]:
         """Fetch a list of tags matching search criteria.
 
         Wildcard searches via `name_matches` require an asterisk `*`
@@ -153,7 +157,7 @@ class DanbooruEngine(BaseBooruEngine):
         Raises:
             APIError: If the server returns an unexpected error response.
         """
-        return await self._get_json(
+        return await self._req.get_json(
             "/tags.json",
             model=Sequence[DanbooruTag],
             params={
@@ -174,7 +178,7 @@ class DanbooruEngine(BaseBooruEngine):
             },
         )
 
-    async def tag_get(self, tag_id: int) -> DanbooruTag:
+    async def get(self, tag_id: int) -> DanbooruTag:
         """Fetch a single tag by its ID.
 
         Args:
@@ -187,11 +191,11 @@ class DanbooruEngine(BaseBooruEngine):
             NotFoundError: If no tag with the given `tag_id` is found.
             APIError: If the server returns an unexpected error response.
         """
-        return await self._get_json(f"/tags/{tag_id}.json", model=DanbooruTag)
+        return await self._req.get_json(f"/tags/{tag_id}.json", model=DanbooruTag)
 
-    async def pool_list(
-        self, **query: Unpack[DanbooruPoolQuery]
-    ) -> Sequence[DanbooruPool]:
+
+class _DanbooruPoolsResource(_BaseResource):
+    async def list(self, **query: Unpack[DanbooruPoolQuery]) -> Sequence[DanbooruPool]:
         """Fetch a list of post pools matching search criteria.
 
         Args:
@@ -203,7 +207,7 @@ class DanbooruEngine(BaseBooruEngine):
         Raises:
             APIError: If the server returns an unexpected error response.
         """
-        return await self._get_json(
+        return await self._req.get_json(
             "/pools.json",
             model=Sequence[DanbooruPool],
             params={
@@ -222,7 +226,7 @@ class DanbooruEngine(BaseBooruEngine):
             },
         )
 
-    async def pool_get(self, pool_id: int) -> DanbooruPool:
+    async def get(self, pool_id: int) -> DanbooruPool:
         """Fetch a single pool by its ID.
 
         Args:
@@ -235,4 +239,76 @@ class DanbooruEngine(BaseBooruEngine):
             NotFoundError: If no pool with the given `pool_id` is found.
             APIError: If the server returns an unexpected error response.
         """
-        return await self._get_json(f"/pools/{pool_id}.json", model=DanbooruPool)
+        return await self._req.get_json(f"/pools/{pool_id}.json", model=DanbooruPool)
+
+
+class DanbooruEngine(BaseBooruEngine):
+    """Engine for interacting with Danbooru-based imageboards."""
+
+    rating_names: ClassVar = {  # TODO: REMOVE IT
+        Rating.GENERAL: "general",
+        Rating.SENSITIVE: "sensitive",
+        Rating.QUESTIONABLE: "questionable",
+        Rating.EXPLICIT: "explicit",
+    }
+
+    @cached_property
+    def posts(self) -> _DanbooruPostsResource:
+        """TODO: Add docstrings."""
+        return _DanbooruPostsResource(self.requester)
+
+    @cached_property
+    def comments(self) -> _DanbooruCommentsResource:
+        """TODO: Add docstrings."""
+        return _DanbooruCommentsResource(self.requester)
+
+    @cached_property
+    def tags(self) -> _DanbooruTagsResource:
+        """TODO: Add docstrings."""
+        return _DanbooruTagsResource(self.requester)
+
+    @cached_property
+    def pools(self) -> _DanbooruPoolsResource:
+        """TODO: Add docstrings."""
+        return _DanbooruPoolsResource(self.requester)
+
+    @deprecated("TODO: Add message")
+    async def post_list(  # ruff: ignore[undocumented-public-method]
+        self, **query: Unpack[DanbooruPostQuery]
+    ) -> Sequence[DanbooruPost]:
+        return await self.posts.list(**query)
+
+    @deprecated("TODO: Add message")
+    async def post_get(self, post_id: int) -> DanbooruPost:  # ruff: ignore[undocumented-public-method]
+        return await self.posts.get(post_id)
+
+    @deprecated("TODO: Add message")
+    async def comment_list(  # ruff: ignore[undocumented-public-method]
+        self, **query: Unpack[DanbooruCommentQuery]
+    ) -> Sequence[DanbooruComment]:
+        warnings.warn("TODO: Add message", DeprecationWarning, stacklevel=2)
+        return await self.comments.list(**query)
+
+    @deprecated("TODO: Add message")
+    async def comment_get(self, comment_id: int) -> DanbooruComment:  # ruff: ignore[undocumented-public-method]
+        return await self.comments.get(comment_id)
+
+    @deprecated("TODO: Add message")
+    async def tag_list(  # ruff: ignore[undocumented-public-method]
+        self, **query: Unpack[DanbooruTagQuery]
+    ) -> Sequence[DanbooruTag]:
+        return await self.tags.list(**query)
+
+    @deprecated("TODO: Add message")
+    async def tag_get(self, tag_id: int) -> DanbooruTag:  # ruff: ignore[undocumented-public-method]
+        return await self.tags.get(tag_id)
+
+    @deprecated("TODO: Add message")
+    async def pool_list(  # ruff: ignore[undocumented-public-method]
+        self, **query: Unpack[DanbooruPoolQuery]
+    ) -> Sequence[DanbooruPool]:
+        return await self.pools.list(**query)
+
+    @deprecated("TODO: Add message")
+    async def pool_get(self, pool_id: int) -> DanbooruPool:  # ruff: ignore[undocumented-public-method]
+        return await self.pools.get(pool_id)
