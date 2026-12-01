@@ -1,5 +1,8 @@
 from collections.abc import Sequence
+from functools import cached_property
 from typing import ClassVar, Unpack
+
+from typing_extensions import deprecated
 
 from boorux.core.enums import Rating
 from boorux.core.exceptions import NotFoundError
@@ -12,12 +15,10 @@ from boorux.core.queries.gelbooru import (
     GelbooruPostQuery,
     GelbooruTagQuery,
 )
-from boorux.engines.base import BaseBooruEngine
+from boorux.engines.base import BaseBooruEngine, _BasePostsResource, _BaseResource
 
 
-class GelbooruEngine(BaseBooruEngine):
-    """Engine for interacting with Gelbooru-based imageboards."""
-
+class _GelbooruPostsResource(_BasePostsResource):
     rating_names: ClassVar = {
         Rating.GENERAL: "general",
         Rating.SENSITIVE: "safe",
@@ -31,26 +32,7 @@ class GelbooruEngine(BaseBooruEngine):
             return None
         return order.replace("_", ":")
 
-    @staticmethod
-    def _process_wildcard(text: str | None) -> str | None:
-        if text is None:
-            return None
-
-        text = text.replace("*", "%")
-        if not text.startswith("%") and not text.endswith("%"):
-            # Check the next comments for details
-            text = f"%{text}%"
-        return text
-        # NOTE: thats such a weird API behaviour
-        # 'reimu' or 'reimu%' -> tags that starts with 'reimu' substring
-        # '%reimu' or '%reimu%' -> tags that contains 'reimu' substring inside
-        # That's obvious - if user wants to get tags starting with 'reimu' it will type 'reimu*'
-        # If wants to get any position - 'reimu' or '*reimu*'
-        # If wants to end with this substring -> '*reimu' -- BUT THAT DOESN'T WORK!
-
-    async def post_list(
-        self, **query: Unpack[GelbooruPostQuery]
-    ) -> Sequence[GelbooruPost]:
+    async def list(self, **query: Unpack[GelbooruPostQuery]) -> Sequence[GelbooruPost]:
         """Fetch a list of posts matching search tags and filters.
 
         Args:
@@ -62,7 +44,7 @@ class GelbooruEngine(BaseBooruEngine):
         Raises:
             APIError: If the server returns an unexpected error response.
         """
-        return await self._get_json(
+        return await self._req.get_json(
             "/index.php",
             model=Sequence[GelbooruPost],
             params={
@@ -83,7 +65,7 @@ class GelbooruEngine(BaseBooruEngine):
             },
         )
 
-    async def post_get(self, post_id: int) -> GelbooruPost:
+    async def get(self, post_id: int) -> GelbooruPost:
         """Fetch a single post by its ID.
 
         Args:
@@ -96,7 +78,7 @@ class GelbooruEngine(BaseBooruEngine):
             NotFoundError: If no post with the given `post_id` is found.
             APIError: If the server returns an unexpected error response.
         """
-        posts = await self._get_json(
+        posts = await self._req.get_json(
             "/index.php",
             model=Sequence[GelbooruPost],
             params={
@@ -111,9 +93,9 @@ class GelbooruEngine(BaseBooruEngine):
             raise NotFoundError(f"Post #{post_id} wasn't found!")
         return posts[0]
 
-    async def comment_list(
-        self, **query: Unpack[CommentQuery]
-    ) -> Sequence[GelbooruComment]:
+
+class _GelbooruCommentsResource(_BaseResource):
+    async def list(self, **query: Unpack[CommentQuery]) -> Sequence[GelbooruComment]:
         """Fetch a list of comments for a post.
 
         Args:
@@ -125,7 +107,7 @@ class GelbooruEngine(BaseBooruEngine):
         Raises:
             APIError: If the server returns an unexpected error response.
         """
-        return await self._get_xml(
+        return await self._req.get_xml(
             "/index.php",
             model=Sequence[GelbooruComment],
             params={
@@ -138,9 +120,26 @@ class GelbooruEngine(BaseBooruEngine):
 
     # NOTE: gelbooru engine doesn't support comment_get!
 
-    async def tag_list(
-        self, **query: Unpack[GelbooruTagQuery]
-    ) -> Sequence[GelbooruTag]:
+
+class _GelbooruTagsResource(_BaseResource):
+    @staticmethod
+    def _process_wildcard(text: str | None) -> str | None:
+        if text is None:
+            return None
+
+        text = text.replace("*", "%")
+        if not text.startswith("%") and not text.endswith("%"):
+            # Check the next comments for details
+            text = f"%{text}%"
+        return text
+        # NOTE: thats such a weird API behaviour
+        # 'reimu' or 'reimu%' -> tags that starts with 'reimu' substring
+        # '%reimu' or '%reimu%' -> tags that contains 'reimu' substring inside
+        # That's obvious - if user wants to get tags starting with 'reimu' it will type 'reimu*'
+        # If wants to get any position - 'reimu' or '*reimu*'
+        # If wants to end with this substring -> '*reimu' -- BUT THAT DOESN'T WORK!
+
+    async def list(self, **query: Unpack[GelbooruTagQuery]) -> Sequence[GelbooruTag]:
         # NOTE: look for gelbooru.com's API documentation instead. Safebooru's one is too outdated!
         # Safebooru - gelbooru0.2.0; Gelbooru - gelbooru0.2.5, theres some api differences
         """Fetch a list of tags matching search criteria.
@@ -154,7 +153,7 @@ class GelbooruEngine(BaseBooruEngine):
         Raises:
             APIError: If the server returns an unexpected error response.
         """
-        return await self._get_xml(
+        return await self._req.get_xml(
             "/index.php",
             model=Sequence[GelbooruTag],
             params={
@@ -168,7 +167,7 @@ class GelbooruEngine(BaseBooruEngine):
             },
         )
 
-    async def tag_get(self, tag_id: int) -> GelbooruTag:
+    async def get(self, tag_id: int) -> GelbooruTag:
         """Fetch a single tag by its ID.
 
         Args:
@@ -181,7 +180,7 @@ class GelbooruEngine(BaseBooruEngine):
             NotFoundError: If no tag with the given `tag_id` is found.
             APIError: If the server returns an unexpected error response.
         """
-        tags = await self._get_xml(
+        tags = await self._req.get_xml(
             "/index.php",
             model=Sequence[GelbooruTag],
             params={
@@ -194,3 +193,50 @@ class GelbooruEngine(BaseBooruEngine):
         if not tags:
             raise NotFoundError(f"Tag #{tag_id} wasn't found!")
         return tags[0]
+
+
+class GelbooruEngine(BaseBooruEngine):
+    """Engine for interacting with Gelbooru-based imageboards."""
+
+    @cached_property
+    def posts(self) -> _GelbooruPostsResource:
+        """TODO: Add docstrings."""
+        return _GelbooruPostsResource(self.requester)
+
+    @cached_property
+    def comments(self) -> _GelbooruCommentsResource:
+        """TODO: Add docstrings."""
+        return _GelbooruCommentsResource(self.requester)
+
+    @cached_property
+    def tags(self) -> _GelbooruTagsResource:
+        """TODO: Add docstrings."""
+        return _GelbooruTagsResource(self.requester)
+
+    @deprecated("TODO: Add message")
+    async def post_list(  # ruff: ignore[undocumented-public-method]
+        self, **query: Unpack[GelbooruPostQuery]
+    ) -> Sequence[GelbooruPost]:
+        return await self.posts.list(**query)
+
+    @deprecated("TODO: Add message")
+    async def post_get(self, post_id: int) -> GelbooruPost:  # ruff: ignore[undocumented-public-method]
+        return await self.posts.get(post_id)
+
+    @deprecated("TODO: Add message")
+    async def comment_list(  # ruff: ignore[undocumented-public-method]
+        self, **query: Unpack[CommentQuery]
+    ) -> Sequence[GelbooruComment]:
+        return await self.comments.list(**query)
+
+    # NOTE: gelbooru engine doesn't support comment_get!
+
+    @deprecated("TODO: Add message")
+    async def tag_list(  # ruff: ignore[undocumented-public-method]
+        self, **query: Unpack[GelbooruTagQuery]
+    ) -> Sequence[GelbooruTag]:
+        return await self.tags.list(**query)
+
+    @deprecated("TODO: Add message")
+    async def tag_get(self, tag_id: int) -> GelbooruTag:  # ruff: ignore[undocumented-public-method]
+        return await self.tags.get(tag_id)

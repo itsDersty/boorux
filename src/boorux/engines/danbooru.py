@@ -245,12 +245,7 @@ class _DanbooruPoolsResource(_BaseResource):
 class DanbooruEngine(BaseBooruEngine):
     """Engine for interacting with Danbooru-based imageboards."""
 
-    rating_names: ClassVar = {  # TODO: REMOVE IT
-        Rating.GENERAL: "general",
-        Rating.SENSITIVE: "sensitive",
-        Rating.QUESTIONABLE: "questionable",
-        Rating.EXPLICIT: "explicit",
-    }
+    # TODO: idk keep rating_names here or move to posts resource?
 
     @cached_property
     def posts(self) -> _DanbooruPostsResource:

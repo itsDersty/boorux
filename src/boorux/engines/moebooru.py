@@ -1,5 +1,8 @@
 from collections.abc import Sequence
+from functools import cached_property
 from typing import ClassVar, Unpack
+
+from typing_extensions import deprecated
 
 from boorux.core.enums import Rating
 from boorux.core.exceptions import NotFoundError
@@ -19,12 +22,10 @@ from boorux.core.queries.moebooru import (
     MoebooruPostQuery,
     MoebooruTagQuery,
 )
-from boorux.engines.base import BaseBooruEngine
+from boorux.engines.base import BaseBooruEngine, _BasePostsResource, _BaseResource
 
 
-class MoebooruEngine(BaseBooruEngine):
-    """Engine for interacting with Moebooru-based imageboards."""
-
+class _MoebooruPostsResource(_BasePostsResource):
     rating_names: ClassVar = {
         Rating.GENERAL: "safe",
         Rating.SENSITIVE: "safe",
@@ -32,9 +33,7 @@ class MoebooruEngine(BaseBooruEngine):
         Rating.EXPLICIT: "explicit",
     }
 
-    async def post_list(
-        self, **query: Unpack[MoebooruPostQuery]
-    ) -> Sequence[MoebooruPost]:
+    async def list(self, **query: Unpack[MoebooruPostQuery]) -> Sequence[MoebooruPost]:
         """Fetch a list of posts matching search tags and filters.
 
         Args:
@@ -46,7 +45,7 @@ class MoebooruEngine(BaseBooruEngine):
         Raises:
             APIError: If the server returns an unexpected error response.
         """
-        return await self._get_json(
+        return await self._req.get_json(
             "/post.json",
             model=Sequence[MoebooruPost],
             params={
@@ -60,7 +59,7 @@ class MoebooruEngine(BaseBooruEngine):
             },
         )
 
-    async def post_get(self, post_id: int) -> MoebooruPost:
+    async def get(self, post_id: int) -> MoebooruPost:
         """Fetch a single post by its ID.
 
         Args:
@@ -73,16 +72,16 @@ class MoebooruEngine(BaseBooruEngine):
             NotFoundError: If no post with the given `post_id` is found.
             APIError: If the server returns an unexpected error response.
         """
-        posts = await self._get_json(
+        posts = await self._req.get_json(
             "/post.json", params={"tags": f"id:{post_id}"}, model=Sequence[MoebooruPost]
         )
         if not posts:
             raise NotFoundError(f"Post #{post_id} wasn't found!")
         return posts[0]
 
-    async def comment_list(
-        self, **query: Unpack[CommentQuery]
-    ) -> Sequence[MoebooruComment]:
+
+class _MoebooruCommentsResource(_BaseResource):
+    async def list(self, **query: Unpack[CommentQuery]) -> Sequence[MoebooruComment]:
         """Fetch a list of comments matching the query filters.
 
         Args:
@@ -94,13 +93,13 @@ class MoebooruEngine(BaseBooruEngine):
         Raises:
             APIError: If the server returns an unexpected error response.
         """
-        return await self._get_json(
+        return await self._req.get_json(
             "/comment.json",
             model=Sequence[MoebooruComment],
             params={"post_id": query.get("post_id")},
         )
 
-    async def comment_get(self, comment_id: int) -> MoebooruComment:
+    async def get(self, comment_id: int) -> MoebooruComment:
         """Fetch a single comment by its ID.
 
         Args:
@@ -113,13 +112,13 @@ class MoebooruEngine(BaseBooruEngine):
             NotFoundError: If no comment with the given `comment_id` is found.
             APIError: If the server returns an unexpected error response.
         """
-        return await self._get_json(
+        return await self._req.get_json(
             "/comment/show.json", model=MoebooruComment, params={"id": comment_id}
         )
 
-    async def tag_list(
-        self, **query: Unpack[MoebooruTagQuery]
-    ) -> Sequence[MoebooruTag]:
+
+class _MoebooruTagsResource(_BaseResource):
+    async def list(self, **query: Unpack[MoebooruTagQuery]) -> Sequence[MoebooruTag]:
         """Fetch a list of tags matching search criteria.
 
         Args:
@@ -131,7 +130,7 @@ class MoebooruEngine(BaseBooruEngine):
         Raises:
             APIError: If the server returns an unexpected error response.
         """
-        return await self._get_json(
+        return await self._req.get_json(
             "/tag.json",
             model=Sequence[MoebooruTag],
             params={
@@ -144,7 +143,7 @@ class MoebooruEngine(BaseBooruEngine):
             },
         )
 
-    async def tag_get(self, tag_id: int) -> MoebooruTag:
+    async def get(self, tag_id: int) -> MoebooruTag:
         """Fetch a single tag by its ID.
 
         Args:
@@ -157,14 +156,16 @@ class MoebooruEngine(BaseBooruEngine):
             NotFoundError: If no tag with the given `tag_id` is found.
             APIError: If the server returns an unexpected error response.
         """
-        tags = await self._get_json(
+        tags = await self._req.get_json(
             "/tag.json", params={"id": tag_id}, model=Sequence[MoebooruTag]
         )
         if not tags:
             raise NotFoundError(f"Tag #{tag_id} wasn't found!")
         return tags[0]
 
-    async def pool_list(self, **query: Unpack[PoolQuery]) -> Sequence[MoebooruPool]:
+
+class _MoebooruPoolsResource(_BaseResource):
+    async def list(self, **query: Unpack[PoolQuery]) -> Sequence[MoebooruPool]:
         """Fetch a list of post pools matching search criteria.
 
         Args:
@@ -176,7 +177,7 @@ class MoebooruEngine(BaseBooruEngine):
         Raises:
             APIError: If the server returns an unexpected error response.
         """
-        return await self._get_json(
+        return await self._req.get_json(
             "/pool.json",
             model=Sequence[MoebooruPool],
             params={
@@ -185,7 +186,7 @@ class MoebooruEngine(BaseBooruEngine):
             },
         )
 
-    async def pool_get(
+    async def get(
         self, pool_id: int, **query: Unpack[MoebooruPoolDetailQuery]
     ) -> MoebooruPoolDetail:
         """Fetch detailed information and posts for a pool by its ID.
@@ -201,7 +202,7 @@ class MoebooruEngine(BaseBooruEngine):
             NotFoundError: If no pool with the given `pool_id` is found.
             APIError: If the server returns an unexpected error response.
         """
-        return await self._get_json(
+        return await self._req.get_json(
             "/pool/show.json",
             model=MoebooruPoolDetail,
             params={
@@ -209,3 +210,74 @@ class MoebooruEngine(BaseBooruEngine):
                 "page": query.get("page"),
             },
         )
+
+
+class MoebooruEngine(BaseBooruEngine):
+    """Engine for interacting with Moebooru-based imageboards."""
+
+    rating_names: ClassVar = {
+        Rating.GENERAL: "safe",
+        Rating.SENSITIVE: "safe",
+        Rating.QUESTIONABLE: "questionable",
+        Rating.EXPLICIT: "explicit",
+    }
+
+    @cached_property
+    def posts(self) -> _MoebooruPostsResource:
+        """TODO: Add docstrings."""
+        return _MoebooruPostsResource(self.requester)
+
+    @cached_property
+    def comments(self) -> _MoebooruCommentsResource:
+        """TODO: Add docstrings."""
+        return _MoebooruCommentsResource(self.requester)
+
+    @cached_property
+    def tags(self) -> _MoebooruTagsResource:
+        """TODO: Add docstrings."""
+        return _MoebooruTagsResource(self.requester)
+
+    @cached_property
+    def pools(self) -> _MoebooruPoolsResource:
+        """TODO: Add docstrings."""
+        return _MoebooruPoolsResource(self.requester)
+
+    @deprecated("TODO: Add message")
+    async def post_list(  # ruff: ignore[undocumented-public-method]
+        self, **query: Unpack[MoebooruPostQuery]
+    ) -> Sequence[MoebooruPost]:
+        return await self.posts.list(**query)
+
+    @deprecated("TODO: Add message")
+    async def post_get(self, post_id: int) -> MoebooruPost:  # ruff: ignore[undocumented-public-method]
+        return await self.posts.get(post_id)
+
+    @deprecated("TODO: Add message")
+    async def comment_list(  # ruff: ignore[undocumented-public-method]
+        self, **query: Unpack[CommentQuery]
+    ) -> Sequence[MoebooruComment]:
+        return await self.comments.list(**query)
+
+    @deprecated("TODO: Add message")
+    async def comment_get(self, comment_id: int) -> MoebooruComment:  # ruff: ignore[undocumented-public-method]
+        return await self.comments.get(comment_id)
+
+    @deprecated("TODO: Add message")
+    async def tag_list(  # ruff: ignore[undocumented-public-method]
+        self, **query: Unpack[MoebooruTagQuery]
+    ) -> Sequence[MoebooruTag]:
+        return await self.tags.list(**query)
+
+    @deprecated("TODO: Add message")
+    async def tag_get(self, tag_id: int) -> MoebooruTag:  # ruff: ignore[undocumented-public-method]
+        return await self.tags.get(tag_id)
+
+    @deprecated("TODO: Add message")
+    async def pool_list(self, **query: Unpack[PoolQuery]) -> Sequence[MoebooruPool]:  # ruff: ignore[undocumented-public-method]
+        return await self.pools.list(**query)
+
+    @deprecated("TODO: Add message")
+    async def pool_get(  # ruff: ignore[undocumented-public-method]
+        self, pool_id: int, **query: Unpack[MoebooruPoolDetailQuery]
+    ) -> MoebooruPoolDetail:
+        return await self.pools.get(pool_id, **query)
