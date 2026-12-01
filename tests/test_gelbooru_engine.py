@@ -7,6 +7,7 @@ from boorux.core.enums import Rating, TagCategory
 from boorux.core.exceptions import NotFoundError
 from boorux.core.queries.gelbooru import GelbooruPostOrder
 from boorux.engines import GelbooruEngine
+from boorux.engines.gelbooru import _GelbooruPostsResource, _GelbooruTagsResource
 from tests.conftest import make_mock_client
 
 
@@ -15,7 +16,7 @@ from tests.conftest import make_mock_client
     argvalues=[(None, None), ("score", "score"), ("height_asc", "height:asc")],
 )
 def test_process_order(order: GelbooruPostOrder | None, expected: str | None) -> None:
-    assert GelbooruEngine._process_order(order) == expected
+    assert _GelbooruPostsResource._process_order(order) == expected
 
 
 @pytest.mark.parametrize(
@@ -29,7 +30,7 @@ def test_process_order(order: GelbooruPostOrder | None, expected: str | None) ->
     ],
 )
 def test_process_wildcard(text: str | None, expected: str | None) -> None:
-    assert GelbooruEngine._process_wildcard(text) == expected
+    assert _GelbooruTagsResource._process_wildcard(text) == expected
 
 
 async def test_post_list(gelbooru_posts_payload: list[dict[str, Any]]) -> None:

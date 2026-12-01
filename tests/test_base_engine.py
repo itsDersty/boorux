@@ -16,7 +16,12 @@ from boorux.core.exceptions import (
     NotFoundError,
     RateLimitError,
 )
-from boorux.engines.base import BaseBooruEngine, _get_adapter, _xml_to_dict
+from boorux.engines.base import (
+    BaseBooruEngine,
+    _BasePostsResource,
+    _get_adapter,
+    _Requester,
+)
 from tests.conftest import make_mock_client
 
 
@@ -26,6 +31,10 @@ class SampleModel(BaseModel):
 
 
 class MockEngine(BaseBooruEngine):
+    rating_names: ClassVar = {Rating.GENERAL: "general"}
+
+
+class MockPostsResource(_BasePostsResource):
     rating_names: ClassVar = {Rating.GENERAL: "general"}
 
 
@@ -54,7 +63,7 @@ async def test_base_engine_http_errors(
             base_url="https://example.com",
         )
         with pytest.raises(expected_exc):
-            await engine._get("/posts.json")
+            await engine.requester.get("/posts.json")
 
 
 def test_get_adapter_with_model():
@@ -71,40 +80,38 @@ def test_engine_no_url_init():
         MockEngine()
 
 
-async def test_engine_build_tags():
-    async with MockEngine(base_url="https://example.com") as engine:
-        tags = engine._build_tags(
-            tags=["hakurei_reimu"],
-            rating=Rating.GENERAL,
-            metatags={
-                "date": date(2026, 11, 22),
-                "bool": True,
-                "etc": "string",
-                "empty": None,
-            },
-        )
-        assert tags is not None
-        tags_list: list[str] = tags.split(" ")
-
-        assert "hakurei_reimu" in tags_list
-        assert "rating:general" in tags_list
-        assert "date:2026-11-22" in tags_list
-        assert "bool:true" in tags_list
-        assert "etc:string" in tags_list
-        assert "empty:None" not in tags_list
-
-
-async def test_engine_clean_params():
-    async with MockEngine(base_url="https://example.com") as engine:
-        params = engine._clean_params({
-            "normal": 1,
+def test_engine_build_tags():
+    tags = MockPostsResource._build_tags(
+        tags=["hakurei_reimu"],
+        rating=Rating.GENERAL,
+        metatags={
             "date": date(2026, 11, 22),
+            "bool": True,
+            "etc": "string",
             "empty": None,
-        })
+        },
+    )
+    assert tags is not None
+    tags_list: list[str] = tags.split(" ")
 
-        assert params["normal"] == 1
-        assert params["date"] == "2026-11-22"
-        assert "empty" not in params
+    assert "hakurei_reimu" in tags_list
+    assert "rating:general" in tags_list
+    assert "date:2026-11-22" in tags_list
+    assert "bool:true" in tags_list
+    assert "etc:string" in tags_list
+    assert "empty:None" not in tags_list
+
+
+def test_engine_clean_params():
+    params = _Requester._clean_params({
+        "normal": 1,
+        "date": date(2026, 11, 22),
+        "empty": None,
+    })
+
+    assert params["normal"] == 1
+    assert params["date"] == "2026-11-22"
+    assert "empty" not in params
 
 
 async def test_engine_get():
@@ -118,7 +125,7 @@ async def test_engine_get():
             base_url="https://example.com",
         )
 
-        resp = await engine._get("/posts.json", params={"zero": 0})
+        resp = await engine.requester.get("/posts.json", params={"zero": 0})
         assert resp.text == "okay"
 
 
@@ -134,7 +141,7 @@ async def test_engine_get_json():
             base_url="https://example.com",
         )
 
-        resp = await engine._get_json("/posts.json", model=SampleModel)
+        resp = await engine.requester.get_json("/posts.json", model=SampleModel)
         assert resp.id == 9
         assert resp.name == "cirno"
 
@@ -149,7 +156,7 @@ async def test_engine_get_json_without_model():
             base_url="https://example.com",
         )
 
-        resp = await engine._get_json("/posts.json")
+        resp = await engine.requester.get_json("/posts.json")
         assert resp["id"] == 9
         assert resp["name"] == "cirno"
 
@@ -164,17 +171,20 @@ async def test_engine_get_json_none():
             base_url="https://example.com",
         )
 
-        assert await engine._get_json("/posts.json") is None
-        assert await engine._get_json("/posts.json", model=Sequence[SampleModel]) == []
+        assert await engine.requester.get_json("/posts.json") is None
+        assert (
+            await engine.requester.get_json("/posts.json", model=Sequence[SampleModel])
+            == []
+        )
         with pytest.raises(NotFoundError):
-            await engine._get_json("/posts.json", model=SampleModel)
+            await engine.requester.get_json("/posts.json", model=SampleModel)
 
 
 async def test_engine_aclose_owned_and_external_client() -> None:
     engine = BaseBooruEngine(base_url="https://example.com")
-    assert not engine.httpx_client.is_closed
+    assert not engine.requester.httpx_client.is_closed
     await engine.aclose()
-    assert engine.httpx_client.is_closed
+    assert engine.requester.httpx_client.is_closed
 
     # NOTE: this code is reachable, ty is lying
     async with make_mock_client(lambda _: httpx.Response(200)) as http_client:
@@ -199,7 +209,7 @@ def test_xml_to_dict() -> None:
         """
     )
 
-    assert _xml_to_dict(xml) == {
+    assert _Requester._xml_to_dict(xml) == {
         "attr": "yes",
         "id": "1",
         "nested": {"code": "ok", "sub": {"a": "1"}},
@@ -215,7 +225,7 @@ async def test_engine_get_xml_without_model() -> None:
         engine = BaseBooruEngine(
             httpx_client=http_client, base_url="https://example.com"
         )
-        root = await engine._get_xml("/tags.xml")
+        root = await engine.requester.get_xml("/tags.xml")
         assert root is not None
         assert root.tag == "root"
         assert root.attrib == {"id": "1"}
@@ -235,10 +245,10 @@ async def test_engine_get_xml_with_models() -> None:
             httpx_client=http_client, base_url="https://example.com"
         )
 
-        single = await engine._get_xml("/item.xml", model=SampleModel)
+        single = await engine.requester.get_xml("/item.xml", model=SampleModel)
         assert single == SampleModel(id=9, name="cirno")
 
-        many = await engine._get_xml("/items.xml", model=Sequence[SampleModel])
+        many = await engine.requester.get_xml("/items.xml", model=Sequence[SampleModel])
         assert many == [SampleModel(id=1, name="a"), SampleModel(id=2, name="b")]
 
 
@@ -251,7 +261,10 @@ async def test_engine_get_xml_empty() -> None:
             httpx_client=http_client, base_url="https://example.com"
         )
 
-        assert await engine._get_xml("/tags.xml") is None
-        assert await engine._get_xml("/tags.xml", model=Sequence[SampleModel]) == []
+        assert await engine.requester.get_xml("/tags.xml") is None
+        assert (
+            await engine.requester.get_xml("/tags.xml", model=Sequence[SampleModel])
+            == []
+        )
         with pytest.raises(NotFoundError):
-            await engine._get_xml("/tags.xml", model=SampleModel)
+            await engine.requester.get_xml("/tags.xml", model=SampleModel)

@@ -36,25 +36,6 @@ def _get_adapter[T](model_type: type[T]) -> TypeAdapter[T]:
     return TypeAdapter(model_type)
 
 
-def _xml_to_dict(element: Element) -> dict[str, Any]:
-    data: dict[str, Any] = dict(element.attrib)
-    for child in element:
-        if len(child) == 0 and not child.attrib:
-            value: Any = child.text
-        else:
-            value = _xml_to_dict(child)
-
-        if child.tag in data:
-            existing = data[child.tag]
-            if isinstance(existing, list):
-                existing.append(value)
-            else:
-                data[child.tag] = [existing, value]
-        else:
-            data[child.tag] = value
-    return data
-
-
 class _Requester:
     def __init__(
         self, *, httpx_client: AsyncClient | None = None, base_url: str
@@ -94,6 +75,25 @@ class _Requester:
                 continue
             cleaned[k] = v.strftime("%Y-%m-%d") if isinstance(v, date) else v
         return cleaned
+
+    @classmethod
+    def _xml_to_dict(cls, element: Element) -> dict[str, Any]:
+        data: dict[str, Any] = dict(element.attrib)
+        for child in element:
+            if len(child) == 0 and not child.attrib:
+                value: Any = child.text
+            else:
+                value = cls._xml_to_dict(child)
+
+            if child.tag in data:
+                existing = data[child.tag]
+                if isinstance(existing, list):
+                    existing.append(value)
+                else:
+                    data[child.tag] = [existing, value]
+            else:
+                data[child.tag] = value
+        return data
 
     async def get(self, url: str, *, params: dict[str, Any] | None = None) -> Response:
         if not url.startswith(("https://", "http://")):
@@ -200,9 +200,9 @@ class _Requester:
             return root
 
         payload: Any = (
-            [_xml_to_dict(child) for child in root]
+            [self._xml_to_dict(child) for child in root]
             if is_sequence
-            else _xml_to_dict(root)
+            else self._xml_to_dict(root)
         )
         adapter: TypeAdapter[T] = _get_adapter(model)
         return adapter.validate_python(payload)
@@ -218,8 +218,9 @@ class _BaseResource:  # ruff: ignore[class-as-data-structure]
 class _BasePostsResource(_BaseResource):
     rating_names: ClassVar[dict[Rating, str]]
 
+    @classmethod
     def _build_tags(
-        self,
+        cls,
         *,
         tags: list[str] | None = None,
         rating: Rating | None = None,
@@ -227,7 +228,7 @@ class _BasePostsResource(_BaseResource):
     ) -> str | None:
         result = tags.copy() if tags else []
         if rating:
-            result.append(f"rating:{self.rating_names[rating]}")
+            result.append(f"rating:{cls.rating_names[rating]}")
 
         if metatags:
             for key, value in metatags.items():
