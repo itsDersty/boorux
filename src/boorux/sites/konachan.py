@@ -16,3 +16,4 @@ class Konachan(MoebooruEngine):
     """
 
     base_url = "https://konachan.com"
+    password_salt = "So-I-Heard-You-Like-Mupkids-?"  # ruff: ignore[hardcoded-password-string]

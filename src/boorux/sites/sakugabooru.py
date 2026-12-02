@@ -15,3 +15,4 @@ class Sakugabooru(MoebooruEngine):
     """
 
     base_url = "https://www.sakugabooru.com"
+    password_salt = "er@!$rjiajd0$!dkaopc350!Y%)"  # ruff: ignore[hardcoded-password-string]

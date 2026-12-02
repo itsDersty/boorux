@@ -2,8 +2,10 @@ from collections.abc import Sequence
 from functools import cached_property
 from typing import ClassVar, Unpack
 
+import httpx
 from typing_extensions import deprecated
 
+from boorux.core.auth import DanbooruAuth
 from boorux.core.enums import Rating
 from boorux.core.models.danbooru import (
     DanbooruComment,
@@ -247,7 +249,7 @@ class DanbooruPoolsResource(_BaseResource):
         return await self._req.get_json(f"/pools/{pool_id}.json", model=DanbooruPool)
 
 
-class DanbooruEngine(BaseBooruEngine):
+class DanbooruEngine(BaseBooruEngine[DanbooruAuth]):
     """Engine for interacting with Danbooru-based imageboards."""
 
     @cached_property
@@ -269,6 +271,13 @@ class DanbooruEngine(BaseBooruEngine):
     def pools(self) -> DanbooruPoolsResource:
         """TODO: Add docstrings."""
         return DanbooruPoolsResource(self.requester)
+
+    @classmethod
+    def _resolve_auth(
+        cls,
+        auth: DanbooruAuth,
+    ) -> httpx.Auth:
+        return httpx.BasicAuth(auth.login, auth.secret)
 
     @deprecated("Use `client.posts.list()` instead. Scheduled for removal in v0.3.0.")
     async def post_list(  # ruff: ignore[undocumented-public-method]

@@ -1,9 +1,12 @@
+import hashlib
 from collections.abc import Sequence
 from functools import cached_property
 from typing import ClassVar, Unpack
 
+import httpx
 from typing_extensions import deprecated
 
+from boorux.core.auth import MoebooruAuth
 from boorux.core.enums import Rating
 from boorux.core.exceptions import NotFoundError
 from boorux.core.models.moebooru import (
@@ -22,7 +25,12 @@ from boorux.core.queries.moebooru import (
     MoebooruPostQuery,
     MoebooruTagQuery,
 )
-from boorux.engines.base import BaseBooruEngine, _BasePostsResource, _BaseResource
+from boorux.engines.base import (
+    BaseBooruEngine,
+    _BasePostsResource,
+    _BaseResource,
+    _QueryAuth,
+)
 
 
 class MoebooruPostsResource(_BasePostsResource):
@@ -220,8 +228,10 @@ class MoebooruPoolsResource(_BaseResource):
         )
 
 
-class MoebooruEngine(BaseBooruEngine):
+class MoebooruEngine(BaseBooruEngine[MoebooruAuth]):
     """Engine for interacting with Moebooru-based imageboards."""
+
+    password_salt: ClassVar[str]
 
     @cached_property
     def posts(self) -> MoebooruPostsResource:
@@ -242,6 +252,19 @@ class MoebooruEngine(BaseBooruEngine):
     def pools(self) -> MoebooruPoolsResource:
         """TODO: Add docstrings."""
         return MoebooruPoolsResource(self.requester)
+
+    @classmethod
+    def _resolve_auth(
+        cls,
+        auth: MoebooruAuth,
+    ) -> httpx.Auth:
+        salted = f"{cls.password_salt}--{auth.secret}--"
+        password_hash = hashlib.sha1(
+            salted.encode(),
+            usedforsecurity=False,
+        ).hexdigest()
+
+        return _QueryAuth({"login": auth.login, "password_hash": password_hash})
 
     @deprecated("Use `client.posts.list()` instead. Scheduled for removal in v0.3.0.")
     async def post_list(  # ruff: ignore[undocumented-public-method]

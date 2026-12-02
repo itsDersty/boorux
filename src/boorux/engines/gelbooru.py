@@ -2,8 +2,10 @@ from collections.abc import Sequence
 from functools import cached_property
 from typing import ClassVar, Unpack
 
+import httpx
 from typing_extensions import deprecated
 
+from boorux.core.auth import GelbooruAuth
 from boorux.core.enums import Rating
 from boorux.core.exceptions import NotFoundError
 from boorux.core.models.gelbooru import GelbooruComment, GelbooruPost, GelbooruTag
@@ -15,7 +17,12 @@ from boorux.core.queries.gelbooru import (
     GelbooruPostQuery,
     GelbooruTagQuery,
 )
-from boorux.engines.base import BaseBooruEngine, _BasePostsResource, _BaseResource
+from boorux.engines.base import (
+    BaseBooruEngine,
+    _BasePostsResource,
+    _BaseResource,
+    _QueryAuth,
+)
 
 
 class GelbooruPostsResource(_BasePostsResource):
@@ -201,7 +208,7 @@ class GelbooruTagsResource(_BaseResource):
         return tags[0]
 
 
-class GelbooruEngine(BaseBooruEngine):
+class GelbooruEngine(BaseBooruEngine[GelbooruAuth]):
     """Engine for interacting with Gelbooru-based imageboards."""
 
     @cached_property
@@ -218,6 +225,13 @@ class GelbooruEngine(BaseBooruEngine):
     def tags(self) -> GelbooruTagsResource:
         """TODO: Add docstrings."""
         return GelbooruTagsResource(self.requester)
+
+    @classmethod
+    def _resolve_auth(
+        cls,
+        auth: GelbooruAuth,
+    ) -> httpx.Auth:
+        return _QueryAuth({"user_id": auth.user_id, "api_key": auth.secret})
 
     @deprecated("Use `client.posts.list()` instead. Scheduled for removal in v0.3.0.")
     async def post_list(  # ruff: ignore[undocumented-public-method]

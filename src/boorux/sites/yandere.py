@@ -15,3 +15,4 @@ class Yandere(MoebooruEngine):
     """
 
     base_url = "https://yande.re"
+    password_salt = "choujin-steiner"  # ruff: ignore[hardcoded-password-string]

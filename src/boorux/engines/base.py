@@ -1,5 +1,5 @@
 import typing
-from collections.abc import Sequence
+from collections.abc import Generator, Sequence
 from datetime import date
 from functools import cache
 from http import HTTPStatus
@@ -9,9 +9,11 @@ from typing import Any, ClassVar, Self, overload
 from xml.etree import ElementTree as ET
 from xml.etree.ElementTree import Element
 
+import httpx
 from httpx import AsyncClient, Response
 from pydantic import BaseModel, TypeAdapter
 
+from boorux.core.auth import BaseAuth
 from boorux.core.enums import Rating
 from boorux.core.exceptions import (
     APIError,
@@ -36,9 +38,24 @@ def _get_adapter[T](model_type: type[T]) -> TypeAdapter[T]:
     return TypeAdapter(model_type)
 
 
+class _QueryAuth(httpx.Auth):
+    def __init__(self, params: dict[str, Any]) -> None:
+        self._params = {k: str(v) for k, v in params.items()}
+
+    def auth_flow(
+        self, request: httpx.Request
+    ) -> Generator[httpx.Request, httpx.Response, None]:
+        request.url = request.url.copy_merge_params(self._params)
+        yield request
+
+
 class _Requester:
     def __init__(
-        self, *, httpx_client: AsyncClient | None = None, base_url: str
+        self,
+        *,
+        httpx_client: AsyncClient | None = None,
+        base_url: str,
+        auth: httpx.Auth | None,
     ) -> None:
         self.base_url = base_url
 
@@ -47,6 +64,7 @@ class _Requester:
             http2=True,
             headers=_DEFAULT_HEADERS,
         )
+        self.auth = auth
 
     async def __aenter__(self) -> Self:
         if self._owns_client:
@@ -101,7 +119,7 @@ class _Requester:
         if params:
             params: dict[str, Any] = self._clean_params(params)
 
-        response = await self.httpx_client.get(url, params=params)
+        response = await self.httpx_client.get(url, params=params, auth=self.auth)
 
         if response.headers.get("cf-mitigated") == "challenge":
             # cloudflare captcha page
@@ -246,7 +264,7 @@ class _BasePostsResource(_BaseResource):
         return " ".join(result) or None
 
 
-class BaseBooruEngine:
+class BaseBooruEngine[AuthT: BaseAuth]:
     """Base class for all booru API client engines.
 
     Provides HTTP transport management via `httpx.AsyncClient`, response parsing
@@ -275,6 +293,7 @@ class BaseBooruEngine:
         *,
         httpx_client: AsyncClient | None = None,
         base_url: str | None = None,  # TODO: add headers and cookies args
+        auth: AuthT | None = None,
     ) -> None:
         resolved_url = base_url or getattr(type(self), "base_url", None)
         if not resolved_url:
@@ -284,7 +303,11 @@ class BaseBooruEngine:
         resolved_url = resolved_url.rstrip("/")
 
         self.base_url = resolved_url
-        self.requester = _Requester(httpx_client=httpx_client, base_url=resolved_url)
+        self.requester = _Requester(
+            httpx_client=httpx_client,
+            base_url=resolved_url,
+            auth=self._resolve_auth(auth) if auth else None,
+        )
 
     async def __aenter__(self) -> Self:
         await self.requester.__aenter__()
@@ -301,3 +324,10 @@ class BaseBooruEngine:
     async def aclose(self) -> None:
         """Close the underlying HTTP client session if owned by this instance."""
         await self.requester.aclose()
+
+    @classmethod
+    def _resolve_auth(
+        cls,
+        auth: AuthT,
+    ) -> httpx.Auth:
+        raise NotImplementedError
