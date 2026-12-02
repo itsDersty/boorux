@@ -217,6 +217,7 @@ class _BaseResource:  # ruff: ignore[class-as-data-structure]
 
 class _BasePostsResource(_BaseResource):
     rating_names: ClassVar[dict[Rating, str]]
+    """Mapping of unified `Rating` enum members to engine-specific string tokens."""
 
     @classmethod
     def _build_tags(
@@ -268,9 +269,6 @@ class BaseBooruEngine:
 
     base_url: str
     """Base URL of the target booru service."""
-
-    rating_names: ClassVar[dict[Rating, str]]
-    """Mapping of unified `Rating` enum members to engine-specific string tokens."""
 
     def __init__(
         self,

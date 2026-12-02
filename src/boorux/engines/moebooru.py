@@ -25,7 +25,9 @@ from boorux.core.queries.moebooru import (
 from boorux.engines.base import BaseBooruEngine, _BasePostsResource, _BaseResource
 
 
-class _MoebooruPostsResource(_BasePostsResource):
+class MoebooruPostsResource(_BasePostsResource):
+    """TODO: Add docstring."""
+
     rating_names: ClassVar = {
         Rating.GENERAL: "safe",
         Rating.SENSITIVE: "safe",
@@ -80,7 +82,9 @@ class _MoebooruPostsResource(_BasePostsResource):
         return posts[0]
 
 
-class _MoebooruCommentsResource(_BaseResource):
+class MoebooruCommentsResource(_BaseResource):
+    """TODO: Add docstring."""
+
     async def list(self, **query: Unpack[CommentQuery]) -> Sequence[MoebooruComment]:
         """Fetch a list of comments matching the query filters.
 
@@ -117,7 +121,9 @@ class _MoebooruCommentsResource(_BaseResource):
         )
 
 
-class _MoebooruTagsResource(_BaseResource):
+class MoebooruTagsResource(_BaseResource):
+    """TODO: Add docstring."""
+
     async def list(self, **query: Unpack[MoebooruTagQuery]) -> Sequence[MoebooruTag]:
         """Fetch a list of tags matching search criteria.
 
@@ -164,7 +170,9 @@ class _MoebooruTagsResource(_BaseResource):
         return tags[0]
 
 
-class _MoebooruPoolsResource(_BaseResource):
+class MoebooruPoolsResource(_BaseResource):
+    """TODO: Add docstring."""
+
     async def list(self, **query: Unpack[PoolQuery]) -> Sequence[MoebooruPool]:
         """Fetch a list of post pools matching search criteria.
 
@@ -215,32 +223,25 @@ class _MoebooruPoolsResource(_BaseResource):
 class MoebooruEngine(BaseBooruEngine):
     """Engine for interacting with Moebooru-based imageboards."""
 
-    rating_names: ClassVar = {
-        Rating.GENERAL: "safe",
-        Rating.SENSITIVE: "safe",
-        Rating.QUESTIONABLE: "questionable",
-        Rating.EXPLICIT: "explicit",
-    }
+    @cached_property
+    def posts(self) -> MoebooruPostsResource:
+        """TODO: Add docstrings."""
+        return MoebooruPostsResource(self.requester)
 
     @cached_property
-    def posts(self) -> _MoebooruPostsResource:
+    def comments(self) -> MoebooruCommentsResource:
         """TODO: Add docstrings."""
-        return _MoebooruPostsResource(self.requester)
+        return MoebooruCommentsResource(self.requester)
 
     @cached_property
-    def comments(self) -> _MoebooruCommentsResource:
+    def tags(self) -> MoebooruTagsResource:
         """TODO: Add docstrings."""
-        return _MoebooruCommentsResource(self.requester)
+        return MoebooruTagsResource(self.requester)
 
     @cached_property
-    def tags(self) -> _MoebooruTagsResource:
+    def pools(self) -> MoebooruPoolsResource:
         """TODO: Add docstrings."""
-        return _MoebooruTagsResource(self.requester)
-
-    @cached_property
-    def pools(self) -> _MoebooruPoolsResource:
-        """TODO: Add docstrings."""
-        return _MoebooruPoolsResource(self.requester)
+        return MoebooruPoolsResource(self.requester)
 
     @deprecated("Use `client.posts.list()` instead. Scheduled for removal in v0.3.0.")
     async def post_list(  # ruff: ignore[undocumented-public-method]

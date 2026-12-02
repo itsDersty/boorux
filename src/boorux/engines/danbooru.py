@@ -20,7 +20,7 @@ from boorux.core.queries.danbooru import (
 from boorux.engines.base import BaseBooruEngine, _BasePostsResource, _BaseResource
 
 
-class _DanbooruPostsResource(_BasePostsResource):
+class DanbooruPostsResource(_BasePostsResource):
     """TODO: Add docstrings."""
 
     rating_names: ClassVar = {
@@ -84,7 +84,9 @@ class _DanbooruPostsResource(_BasePostsResource):
         return await self._req.get_json(f"/posts/{post_id}.json", model=DanbooruPost)
 
 
-class _DanbooruCommentsResource(_BaseResource):
+class DanbooruCommentsResource(_BaseResource):
+    """TODO: Add docstring."""
+
     async def list(
         self, **query: Unpack[DanbooruCommentQuery]
     ) -> Sequence[DanbooruComment]:
@@ -140,7 +142,9 @@ class _DanbooruCommentsResource(_BaseResource):
         )
 
 
-class _DanbooruTagsResource(_BaseResource):
+class DanbooruTagsResource(_BaseResource):
+    """TODO: Add docstring."""
+
     async def list(self, **query: Unpack[DanbooruTagQuery]) -> Sequence[DanbooruTag]:
         """Fetch a list of tags matching search criteria.
 
@@ -193,7 +197,9 @@ class _DanbooruTagsResource(_BaseResource):
         return await self._req.get_json(f"/tags/{tag_id}.json", model=DanbooruTag)
 
 
-class _DanbooruPoolsResource(_BaseResource):
+class DanbooruPoolsResource(_BaseResource):
+    """TODO: Add docstring."""
+
     async def list(self, **query: Unpack[DanbooruPoolQuery]) -> Sequence[DanbooruPool]:
         """Fetch a list of post pools matching search criteria.
 
@@ -244,27 +250,25 @@ class _DanbooruPoolsResource(_BaseResource):
 class DanbooruEngine(BaseBooruEngine):
     """Engine for interacting with Danbooru-based imageboards."""
 
-    # TODO: idk keep rating_names here or move to posts resource?
+    @cached_property
+    def posts(self) -> DanbooruPostsResource:
+        """TODO: Add docstrings."""
+        return DanbooruPostsResource(self.requester)
 
     @cached_property
-    def posts(self) -> _DanbooruPostsResource:
+    def comments(self) -> DanbooruCommentsResource:
         """TODO: Add docstrings."""
-        return _DanbooruPostsResource(self.requester)
+        return DanbooruCommentsResource(self.requester)
 
     @cached_property
-    def comments(self) -> _DanbooruCommentsResource:
+    def tags(self) -> DanbooruTagsResource:
         """TODO: Add docstrings."""
-        return _DanbooruCommentsResource(self.requester)
+        return DanbooruTagsResource(self.requester)
 
     @cached_property
-    def tags(self) -> _DanbooruTagsResource:
+    def pools(self) -> DanbooruPoolsResource:
         """TODO: Add docstrings."""
-        return _DanbooruTagsResource(self.requester)
-
-    @cached_property
-    def pools(self) -> _DanbooruPoolsResource:
-        """TODO: Add docstrings."""
-        return _DanbooruPoolsResource(self.requester)
+        return DanbooruPoolsResource(self.requester)
 
     @deprecated("Use `client.posts.list()` instead. Scheduled for removal in v0.3.0.")
     async def post_list(  # ruff: ignore[undocumented-public-method]

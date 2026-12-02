@@ -18,7 +18,9 @@ from boorux.core.queries.gelbooru import (
 from boorux.engines.base import BaseBooruEngine, _BasePostsResource, _BaseResource
 
 
-class _GelbooruPostsResource(_BasePostsResource):
+class GelbooruPostsResource(_BasePostsResource):
+    """TODO: Add docstring."""
+
     rating_names: ClassVar = {
         Rating.GENERAL: "general",
         Rating.SENSITIVE: "safe",
@@ -94,7 +96,9 @@ class _GelbooruPostsResource(_BasePostsResource):
         return posts[0]
 
 
-class _GelbooruCommentsResource(_BaseResource):
+class GelbooruCommentsResource(_BaseResource):
+    """TODO: Add docstring."""
+
     async def list(self, **query: Unpack[CommentQuery]) -> Sequence[GelbooruComment]:
         """Fetch a list of comments for a post.
 
@@ -121,7 +125,9 @@ class _GelbooruCommentsResource(_BaseResource):
     # NOTE: gelbooru engine doesn't support comment_get!
 
 
-class _GelbooruTagsResource(_BaseResource):
+class GelbooruTagsResource(_BaseResource):
+    """TODO: Add docstring."""
+
     @staticmethod
     def _process_wildcard(text: str | None) -> str | None:
         if text is None:
@@ -199,19 +205,19 @@ class GelbooruEngine(BaseBooruEngine):
     """Engine for interacting with Gelbooru-based imageboards."""
 
     @cached_property
-    def posts(self) -> _GelbooruPostsResource:
+    def posts(self) -> GelbooruPostsResource:
         """TODO: Add docstrings."""
-        return _GelbooruPostsResource(self.requester)
+        return GelbooruPostsResource(self.requester)
 
     @cached_property
-    def comments(self) -> _GelbooruCommentsResource:
+    def comments(self) -> GelbooruCommentsResource:
         """TODO: Add docstrings."""
-        return _GelbooruCommentsResource(self.requester)
+        return GelbooruCommentsResource(self.requester)
 
     @cached_property
-    def tags(self) -> _GelbooruTagsResource:
+    def tags(self) -> GelbooruTagsResource:
         """TODO: Add docstrings."""
-        return _GelbooruTagsResource(self.requester)
+        return GelbooruTagsResource(self.requester)
 
     @deprecated("Use `client.posts.list()` instead. Scheduled for removal in v0.3.0.")
     async def post_list(  # ruff: ignore[undocumented-public-method]
