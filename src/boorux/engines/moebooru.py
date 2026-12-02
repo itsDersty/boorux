@@ -242,41 +242,43 @@ class MoebooruEngine(BaseBooruEngine):
         """TODO: Add docstrings."""
         return _MoebooruPoolsResource(self.requester)
 
-    @deprecated("TODO: Add message")
+    @deprecated("Use `client.posts.list()` instead. Scheduled for removal in v0.3.0.")
     async def post_list(  # ruff: ignore[undocumented-public-method]
         self, **query: Unpack[MoebooruPostQuery]
     ) -> Sequence[MoebooruPost]:
         return await self.posts.list(**query)
 
-    @deprecated("TODO: Add message")
+    @deprecated("Use `client.posts.get()` instead. Scheduled for removal in v0.3.0.")
     async def post_get(self, post_id: int) -> MoebooruPost:  # ruff: ignore[undocumented-public-method]
         return await self.posts.get(post_id)
 
-    @deprecated("TODO: Add message")
+    @deprecated(
+        "Use `client.comments.list()` instead. Scheduled for removal in v0.3.0."
+    )
     async def comment_list(  # ruff: ignore[undocumented-public-method]
         self, **query: Unpack[CommentQuery]
     ) -> Sequence[MoebooruComment]:
         return await self.comments.list(**query)
 
-    @deprecated("TODO: Add message")
+    @deprecated("Use `client.comments.get()` instead. Scheduled for removal in v0.3.0.")
     async def comment_get(self, comment_id: int) -> MoebooruComment:  # ruff: ignore[undocumented-public-method]
         return await self.comments.get(comment_id)
 
-    @deprecated("TODO: Add message")
+    @deprecated("Use `client.tags.list()` instead. Scheduled for removal in v0.3.0.")
     async def tag_list(  # ruff: ignore[undocumented-public-method]
         self, **query: Unpack[MoebooruTagQuery]
     ) -> Sequence[MoebooruTag]:
         return await self.tags.list(**query)
 
-    @deprecated("TODO: Add message")
+    @deprecated("Use `client.tags.get()` instead. Scheduled for removal in v0.3.0.")
     async def tag_get(self, tag_id: int) -> MoebooruTag:  # ruff: ignore[undocumented-public-method]
         return await self.tags.get(tag_id)
 
-    @deprecated("TODO: Add message")
+    @deprecated("Use `client.pools.list()` instead. Scheduled for removal in v0.3.0.")
     async def pool_list(self, **query: Unpack[PoolQuery]) -> Sequence[MoebooruPool]:  # ruff: ignore[undocumented-public-method]
         return await self.pools.list(**query)
 
-    @deprecated("TODO: Add message")
+    @deprecated("Use `client.pools.get()` instead. Scheduled for removal in v0.3.0.")
     async def pool_get(  # ruff: ignore[undocumented-public-method]
         self, pool_id: int, **query: Unpack[MoebooruPoolDetailQuery]
     ) -> MoebooruPoolDetail:

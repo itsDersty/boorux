@@ -1,4 +1,3 @@
-import warnings
 from collections.abc import Sequence
 from functools import cached_property
 from typing import ClassVar, Unpack
@@ -146,7 +145,7 @@ class _DanbooruTagsResource(_BaseResource):
         """Fetch a list of tags matching search criteria.
 
         Wildcard searches via `name_matches` require an asterisk `*`
-        (e.g., `'*touhou*'` or `'cat_*'`).
+        (e.g., ``*touhou*`` or ``cat_*``).
 
         Args:
             **query: Query parameters matching `DanbooruTagQuery`.
@@ -267,43 +266,44 @@ class DanbooruEngine(BaseBooruEngine):
         """TODO: Add docstrings."""
         return _DanbooruPoolsResource(self.requester)
 
-    @deprecated("TODO: Add message")
+    @deprecated("Use `client.posts.list()` instead. Scheduled for removal in v0.3.0.")
     async def post_list(  # ruff: ignore[undocumented-public-method]
         self, **query: Unpack[DanbooruPostQuery]
     ) -> Sequence[DanbooruPost]:
         return await self.posts.list(**query)
 
-    @deprecated("TODO: Add message")
+    @deprecated("Use `client.posts.get()` instead. Scheduled for removal in v0.3.0.")
     async def post_get(self, post_id: int) -> DanbooruPost:  # ruff: ignore[undocumented-public-method]
         return await self.posts.get(post_id)
 
-    @deprecated("TODO: Add message")
+    @deprecated(
+        "Use `client.comments.list()` instead. Scheduled for removal in v0.3.0."
+    )
     async def comment_list(  # ruff: ignore[undocumented-public-method]
         self, **query: Unpack[DanbooruCommentQuery]
     ) -> Sequence[DanbooruComment]:
-        warnings.warn("TODO: Add message", DeprecationWarning, stacklevel=2)
         return await self.comments.list(**query)
 
-    @deprecated("TODO: Add message")
+    @deprecated("Use `client.comments.get()` instead. Scheduled for removal in v0.3.0.")
     async def comment_get(self, comment_id: int) -> DanbooruComment:  # ruff: ignore[undocumented-public-method]
         return await self.comments.get(comment_id)
 
-    @deprecated("TODO: Add message")
+    @deprecated("Use `client.tags.list()` instead. Scheduled for removal in v0.3.0.")
     async def tag_list(  # ruff: ignore[undocumented-public-method]
         self, **query: Unpack[DanbooruTagQuery]
     ) -> Sequence[DanbooruTag]:
         return await self.tags.list(**query)
 
-    @deprecated("TODO: Add message")
+    @deprecated("Use `client.tags.get()` instead. Scheduled for removal in v0.3.0.")
     async def tag_get(self, tag_id: int) -> DanbooruTag:  # ruff: ignore[undocumented-public-method]
         return await self.tags.get(tag_id)
 
-    @deprecated("TODO: Add message")
+    @deprecated("Use `client.pools.list()` instead. Scheduled for removal in v0.3.0.")
     async def pool_list(  # ruff: ignore[undocumented-public-method]
         self, **query: Unpack[DanbooruPoolQuery]
     ) -> Sequence[DanbooruPool]:
         return await self.pools.list(**query)
 
-    @deprecated("TODO: Add message")
+    @deprecated("Use `client.pools.get()` instead. Scheduled for removal in v0.3.0.")
     async def pool_get(self, pool_id: int) -> DanbooruPool:  # ruff: ignore[undocumented-public-method]
         return await self.pools.get(pool_id)

@@ -213,17 +213,19 @@ class GelbooruEngine(BaseBooruEngine):
         """TODO: Add docstrings."""
         return _GelbooruTagsResource(self.requester)
 
-    @deprecated("TODO: Add message")
+    @deprecated("Use `client.posts.list()` instead. Scheduled for removal in v0.3.0.")
     async def post_list(  # ruff: ignore[undocumented-public-method]
         self, **query: Unpack[GelbooruPostQuery]
     ) -> Sequence[GelbooruPost]:
         return await self.posts.list(**query)
 
-    @deprecated("TODO: Add message")
+    @deprecated("Use `client.posts.get()` instead. Scheduled for removal in v0.3.0.")
     async def post_get(self, post_id: int) -> GelbooruPost:  # ruff: ignore[undocumented-public-method]
         return await self.posts.get(post_id)
 
-    @deprecated("TODO: Add message")
+    @deprecated(
+        "Use `client.comments.list()` instead. Scheduled for removal in v0.3.0."
+    )
     async def comment_list(  # ruff: ignore[undocumented-public-method]
         self, **query: Unpack[CommentQuery]
     ) -> Sequence[GelbooruComment]:
@@ -231,12 +233,12 @@ class GelbooruEngine(BaseBooruEngine):
 
     # NOTE: gelbooru engine doesn't support comment_get!
 
-    @deprecated("TODO: Add message")
+    @deprecated("Use `client.tags.list()` instead. Scheduled for removal in v0.3.0.")
     async def tag_list(  # ruff: ignore[undocumented-public-method]
         self, **query: Unpack[GelbooruTagQuery]
     ) -> Sequence[GelbooruTag]:
         return await self.tags.list(**query)
 
-    @deprecated("TODO: Add message")
+    @deprecated("Use `client.tags.get()` instead. Scheduled for removal in v0.3.0.")
     async def tag_get(self, tag_id: int) -> GelbooruTag:  # ruff: ignore[undocumented-public-method]
         return await self.tags.get(tag_id)
