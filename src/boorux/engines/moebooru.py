@@ -235,22 +235,22 @@ class MoebooruEngine(BaseBooruEngine[MoebooruAuth]):
 
     @cached_property
     def posts(self) -> MoebooruPostsResource:
-        """TODO: Add docstrings."""
+        """Resource for searching and retrieving posts."""
         return MoebooruPostsResource(self._requester)
 
     @cached_property
     def comments(self) -> MoebooruCommentsResource:
-        """TODO: Add docstrings."""
+        """Resource for retrieving post comments."""
         return MoebooruCommentsResource(self._requester)
 
     @cached_property
     def tags(self) -> MoebooruTagsResource:
-        """TODO: Add docstrings."""
+        """Resource for searching and retrieving tags."""
         return MoebooruTagsResource(self._requester)
 
     @cached_property
     def pools(self) -> MoebooruPoolsResource:
-        """TODO: Add docstrings."""
+        """Resource for browsing and retrieving post pools."""
         return MoebooruPoolsResource(self._requester)
 
     @classmethod

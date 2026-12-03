@@ -254,22 +254,22 @@ class DanbooruEngine(BaseBooruEngine[DanbooruAuth]):
 
     @cached_property
     def posts(self) -> DanbooruPostsResource:
-        """TODO: Add docstrings."""
+        """Resource for searching and retrieving posts."""
         return DanbooruPostsResource(self._requester)
 
     @cached_property
     def comments(self) -> DanbooruCommentsResource:
-        """TODO: Add docstrings."""
+        """Resource for retrieving post comments."""
         return DanbooruCommentsResource(self._requester)
 
     @cached_property
     def tags(self) -> DanbooruTagsResource:
-        """TODO: Add docstrings."""
+        """Resource for searching and retrieving tags."""
         return DanbooruTagsResource(self._requester)
 
     @cached_property
     def pools(self) -> DanbooruPoolsResource:
-        """TODO: Add docstrings."""
+        """Resource for browsing and retrieving post pools."""
         return DanbooruPoolsResource(self._requester)
 
     @classmethod

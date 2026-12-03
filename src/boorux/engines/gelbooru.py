@@ -213,17 +213,17 @@ class GelbooruEngine(BaseBooruEngine[GelbooruAuth]):
 
     @cached_property
     def posts(self) -> GelbooruPostsResource:
-        """TODO: Add docstrings."""
+        """Resource for searching and retrieving posts."""
         return GelbooruPostsResource(self._requester)
 
     @cached_property
     def comments(self) -> GelbooruCommentsResource:
-        """TODO: Add docstrings."""
+        """Resource for retrieving post comments."""
         return GelbooruCommentsResource(self._requester)
 
     @cached_property
     def tags(self) -> GelbooruTagsResource:
-        """TODO: Add docstrings."""
+        """Resource for searching and retrieving tags."""
         return GelbooruTagsResource(self._requester)
 
     @classmethod
