@@ -1,4 +1,5 @@
 site_name: BooruX
+site_url: https://boorux.readthedocs.io/en/latest/
 site_description: Modern, asynchronous, strictly-typed Python API client for Booru imageboards
 repo_url: https://github.com/itsDersty/boorux
 repo_name: itsDersty/boorux
