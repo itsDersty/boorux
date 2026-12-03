@@ -10,7 +10,7 @@ class Yandere(MoebooruEngine):
     Examples:
         ```python
         async with Yandere() as client:
-            posts = await client.post_list(tags=["forest"], limit=10)
+            posts = await client.posts.list(tags=["forest"], limit=10)
         ```
     """
 

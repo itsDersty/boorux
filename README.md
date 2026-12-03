@@ -50,7 +50,7 @@ from boorux import Danbooru, Rating
 
 async def main() -> None:
     async with Danbooru() as client:
-        posts = await client.post_list(
+        posts = await client.posts.list(
             tags=["hakurei_reimu", "solo"],
             rating=Rating.GENERAL,
             limit=5,
@@ -76,13 +76,13 @@ from boorux import Danbooru, Konachan
 async def main() -> None:
     async with Danbooru() as danbooru:
         # Categorized tag lists, media variants, and cursor pagination
-        posts = await danbooru.post_list(tags=["forest"], before_id=12_400_000, limit=5)
+        posts = await danbooru.posts.list(tags=["forest"], before_id=12_400_000, limit=5)
         if posts:
             print("Artists:", posts[0].tags_artist)
             print("Characters:", posts[0].tags_character)
 
     async with Konachan() as konachan:
-        pool = await konachan.pool_get(17)
+        pool = await konachan.pools.get(17)
         print(f"Pool '{pool.name}': {len(pool.posts)} posts, IDs: {pool.post_ids[:5]}")
 
 
@@ -99,13 +99,13 @@ from boorux import Danbooru, Safebooru, SupportsPools, SupportsPosts
 
 
 async def inspect_board(client: SupportsPosts, tag: str) -> None:
-    posts = await client.post_list(tags=[tag], limit=1)
+    posts = await client.posts.list(tags=[tag], limit=1)
     if posts:
         post = posts[0]
         print(f"Found #{post.id} ({post.width}x{post.height}): {post.file_url}")
 
     if isinstance(client, SupportsPools):
-        pools = await client.pool_list(limit=1)
+        pools = await client.pools.list(limit=1)
         print("Supports pools! Latest:", pools[0].name if pools else "none")
     else:
         print("This board does not support pools.")
@@ -138,14 +138,14 @@ async def main() -> None:
     )
 
     async with Danbooru(httpx_client=custom_http) as client:
-        post = await client.post_get(12370421)
+        post = await client.posts.get(12370421)
         print(post.file_url)
 
     await custom_http.aclose()
 
     # Override base_url to use mirrors (e.g., Konachan's SFW mirror)
     async with Konachan(base_url="https://konachan.net") as sfw_konachan:
-        posts = await sfw_konachan.post_list(tags=["forest"], limit=5)
+        posts = await sfw_konachan.posts.list(tags=["forest"], limit=5)
         print(f"Fetched {len(posts)} posts from mirror")
 
 
@@ -165,7 +165,7 @@ asyncio.run(main())
 | **Safebooru** | `safebooru.org` | `GelbooruEngine` | ✅ | ⚠️ *List only* | ✅ | ❌ |
 
 > **Note:**
-> - **Safebooru:** Supports `comment_list`, but does not provide a `comment_get` endpoint or a pools API (`pool_list` / `pool_get`).
+> - **Safebooru:** Supports `comments.list`, but does not provide a `comments.get` endpoint or a pools API (`pools.list` / `pools.get`).
 > - **Danbooru Limits:** Unauthenticated users are limited to searching 2 tags per query (registered accounts get 3). System metatags such as `rating:`, `score`, `id`, and `md5:` are exempt from this limit. Maximum page size is `200` for posts and `1000` for other endpoints.
 
 ---
@@ -191,7 +191,7 @@ from boorux import (
 async def main() -> None:
     async with Danbooru() as client:
         try:
-            post = await client.post_get(999_999_999)
+            post = await client.posts.get(999_999_999)
         except NotFoundError:
             print("Resource does not exist.")
         except RateLimitError as exc:

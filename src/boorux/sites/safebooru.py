@@ -8,13 +8,13 @@ class Safebooru(GelbooruEngine):
     running Gelbooru software.
 
     Capabilities & Quirks:
-        - Supports `post_list`, `post_get`, `comment_list`, `tag_list`, and `tag_get`.
-        - Does NOT support `comment_get` or post pools (`pool_list`/`pool_get`).
+        - Supports `posts.list`, `posts.get`, `comments.list`, `tags.list`, and `tags.get`.
+        - Does NOT support `comments.get` or post pools (`pools.list`/`pools.get`).
 
     Examples:
         ```python
         async with Safebooru() as client:
-            posts = await client.post_list(tags=["forest"], limit=10)
+            posts = await client.posts.list(tags=["forest"], limit=10)
         ```
     """
 

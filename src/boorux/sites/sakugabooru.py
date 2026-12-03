@@ -10,7 +10,7 @@ class Sakugabooru(MoebooruEngine):
     Examples:
         ```python
         async with Sakugabooru() as client:
-            posts = await client.post_list(tags=["effects"], limit=10)
+            posts = await client.posts.list(tags=["effects"], limit=10)
         ```
     """
 

@@ -255,22 +255,22 @@ class DanbooruEngine(BaseBooruEngine[DanbooruAuth]):
     @cached_property
     def posts(self) -> DanbooruPostsResource:
         """TODO: Add docstrings."""
-        return DanbooruPostsResource(self.requester)
+        return DanbooruPostsResource(self._requester)
 
     @cached_property
     def comments(self) -> DanbooruCommentsResource:
         """TODO: Add docstrings."""
-        return DanbooruCommentsResource(self.requester)
+        return DanbooruCommentsResource(self._requester)
 
     @cached_property
     def tags(self) -> DanbooruTagsResource:
         """TODO: Add docstrings."""
-        return DanbooruTagsResource(self.requester)
+        return DanbooruTagsResource(self._requester)
 
     @cached_property
     def pools(self) -> DanbooruPoolsResource:
         """TODO: Add docstrings."""
-        return DanbooruPoolsResource(self.requester)
+        return DanbooruPoolsResource(self._requester)
 
     @classmethod
     def _resolve_auth(

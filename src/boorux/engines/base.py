@@ -303,14 +303,14 @@ class BaseBooruEngine[AuthT: BaseAuth]:
         resolved_url = resolved_url.rstrip("/")
 
         self.base_url = resolved_url
-        self.requester = _Requester(
+        self._requester = _Requester(
             httpx_client=httpx_client,
             base_url=resolved_url,
             auth=self._resolve_auth(auth) if auth else None,
         )
 
     async def __aenter__(self) -> Self:
-        await self.requester.__aenter__()
+        await self._requester.__aenter__()
         return self
 
     async def __aexit__(
@@ -319,11 +319,11 @@ class BaseBooruEngine[AuthT: BaseAuth]:
         exc_val: BaseException | None,
         exc_tb: TracebackType | None,
     ) -> None:
-        await self.requester.__aexit__(exc_type, exc_val, exc_tb)
+        await self._requester.__aexit__(exc_type, exc_val, exc_tb)
 
     async def aclose(self) -> None:
         """Close the underlying HTTP client session if owned by this instance."""
-        await self.requester.aclose()
+        await self._requester.aclose()
 
     @classmethod
     def _resolve_auth(

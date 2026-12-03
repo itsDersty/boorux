@@ -17,7 +17,7 @@ class Danbooru(DanbooruEngine):
     Examples:
         ```python
         async with Danbooru() as client:
-            posts = await client.post_list(tags=["hakurei_reimu"], limit=10)
+            posts = await client.posts.list(tags=["hakurei_reimu"], limit=10)
         ```
     """
 

@@ -6,7 +6,7 @@ Practical examples covering common workflows with **BooruX**.
 
 ## 1. Searching Posts Across Different Engines
 
-Each client exposes the same `post_list` interface while returning engine-specific models with extra metadata.
+Each client exposes the same `posts.list` interface while returning engine-specific models with extra metadata.
 
 ```python
 import asyncio
@@ -16,7 +16,7 @@ from boorux import Danbooru, Konachan, Rating, Safebooru
 async def main() -> None:
     # Danbooru: categorized tags, fav_count, and media variants
     async with Danbooru() as danbooru:
-        posts = await danbooru.post_list(
+        posts = await danbooru.posts.list(
             tags=["hakurei_reimu"],
             rating=Rating.GENERAL,
             order="score",
@@ -29,7 +29,7 @@ async def main() -> None:
 
     # Konachan (Moebooru): high-res JPEG URLs and file sizes
     async with Konachan() as konachan:
-        posts = await konachan.post_list(
+        posts = await konachan.posts.list(
             tags=["forest"],
             rating=Rating.GENERAL,
             order="random",
@@ -42,7 +42,7 @@ async def main() -> None:
 
     # Safebooru (Gelbooru): SFW board with unified Rating and uploader_name
     async with Safebooru() as safebooru:
-        posts = await safebooru.post_list(
+        posts = await safebooru.posts.list(
             tags=["vocaloid"],
             order="score_desc",
             limit=3,
@@ -75,7 +75,7 @@ async def fetch_recent_posts(target_count: int = 50) -> list[DanbooruPost]:
     collected: list[DanbooruPost] = []
 
     async with Danbooru() as client:
-        batch = await client.post_list(
+        batch = await client.posts.list(
             tags=["forest"],
             rating=Rating.GENERAL,
             limit=25,
@@ -85,7 +85,7 @@ async def fetch_recent_posts(target_count: int = 50) -> list[DanbooruPost]:
             if len(collected) >= target_count:
                 break
             last_id = batch[-1].id
-            batch = await client.post_list(
+            batch = await client.posts.list(
                 tags=["forest"],
                 rating=Rating.GENERAL,
                 limit=25,
@@ -113,7 +113,7 @@ from boorux import Safebooru
 async def main() -> None:
     async with Safebooru() as client:
         for page in range(1, 4):
-            posts = await client.post_list(tags=["touhou"], limit=10, page=page)
+            posts = await client.posts.list(tags=["touhou"], limit=10, page=page)
             if not posts:
                 break
             print(f"Page {page}: fetched {len(posts)} posts (first ID: {posts[0].id})")
@@ -127,7 +127,7 @@ asyncio.run(main())
 ## 3. Working with Pools
 
 Danbooru and Moebooru expose post pools differently:
-- **Moebooru** (`Konachan`, `Yandere`, `Sakugabooru`) returns embedded `MoebooruPoolPost` objects inside `pool_get()` alongside the computed `post_ids` property.
+- **Moebooru** (`Konachan`, `Yandere`, `Sakugabooru`) returns embedded `MoebooruPoolPost` objects inside `pools.get()` alongside the computed `post_ids` property.
 - **Danbooru** returns `post_ids` inside `DanbooruPool`, which you can use directly or fetch via the `pool:<id>` metatag.
 
 ```python
@@ -136,23 +136,23 @@ from boorux import Danbooru, Konachan
 
 
 async def main() -> None:
-    # Moebooru: posts are returned directly in pool_get()
+    # Moebooru: posts are returned directly in pools.get()
     async with Konachan() as konachan:
-        pools = await konachan.pool_list(name_contains="touhou")
+        pools = await konachan.pools.list(name_contains="touhou")
         if pools:
-            detail = await konachan.pool_get(pools[0].id, page=1)
+            detail = await konachan.pools.get(pools[0].id, page=1)
             print(f"Konachan pool '{detail.name}': {len(detail.posts)} posts loaded")
             print("Post IDs:", detail.post_ids[:5])
 
     # Danbooru: filter pools and fetch posts using the pool:<id> metatag
     async with Danbooru() as danbooru:
-        pools = await danbooru.pool_list(
+        pools = await danbooru.pools.list(
             name_contains="yuyuko", category="series", limit=1
         )
         if pools:
-            pool = await danbooru.pool_get(pools[0].id)
+            pool = await danbooru.pools.get(pools[0].id)
             print(f"Danbooru pool '{pool.name}' has {pool.post_count} posts")
-            posts = await danbooru.post_list(tags=[f"pool:{pool.id}"], limit=10)
+            posts = await danbooru.posts.list(tags=[f"pool:{pool.id}"], limit=10)
             print("First post URL:", posts[0].file_url if posts else None)
 
 
@@ -171,7 +171,7 @@ from boorux import Danbooru, Konachan, Safebooru, TagCategory
 async def main() -> None:
     # Danbooru: wildcard searches require '*'
     async with Danbooru() as danbooru:
-        tags = await danbooru.tag_list(
+        tags = await danbooru.tags.list(
             name_matches="*reimu*",
             category=TagCategory.CHARACTER,
             hide_empty=True,
@@ -181,7 +181,7 @@ async def main() -> None:
         for tag in tags:
             print(f"{tag.name} ({tag.post_count} posts)")
 
-        comments = await danbooru.comment_list(post_id=1, limit=5)
+        comments = await danbooru.comments.list(post_id=1, limit=5)
         for comment in comments:
             print(
                 f"Comment #{comment.id} by user #{comment.creator_id}: {comment.body[:60]}"
@@ -189,12 +189,12 @@ async def main() -> None:
 
     # Konachan: substring tag matching works with or without '*'
     async with Konachan() as konachan:
-        tags = await konachan.tag_list(name_matches="reimu", order="count", limit=5)
+        tags = await konachan.tags.list(name_matches="reimu", order="count", limit=5)
         print("Konachan top tag:", tags[0].name if tags else "none")
 
-    # Safebooru: comment_list returns GelbooruComment with creator_name
+    # Safebooru: comments.list returns GelbooruComment with creator_name
     async with Safebooru() as safebooru:
-        comments = await safebooru.comment_list(post_id=1)
+        comments = await safebooru.comments.list(post_id=1)
         for comment in comments[:3]:
             print(f"Safebooru comment by {comment.creator_name}: {comment.body[:60]}")
 
@@ -221,7 +221,7 @@ from boorux import (
 
 
 async def summarize_tag(client: SupportsPosts, tag: str) -> None:
-    posts = await client.post_list(tags=[tag], limit=1)
+    posts = await client.posts.list(tags=[tag], limit=1)
     if not posts:
         print(f"No posts found for '{tag}'")
         return
@@ -230,11 +230,11 @@ async def summarize_tag(client: SupportsPosts, tag: str) -> None:
     print(f"Latest post #{post.id} [{post.rating}]: {post.file_url}")
 
     if isinstance(client, SupportsComments):
-        comments = await client.comment_list(post_id=post.id)
+        comments = await client.comments.list(post_id=post.id)
         print(f"  Comments found: {len(comments)}")
 
     if isinstance(client, SupportsPools):
-        pools = await client.pool_list(limit=1)
+        pools = await client.pools.list(limit=1)
         print(f"  Pools supported (sample: {pools[0].name if pools else 'none'})")
     else:
         print("  Pools are not supported by this board.")
@@ -282,7 +282,7 @@ async def main() -> None:
     try:
         async with Danbooru(httpx_client=custom_http) as client:
             try:
-                post = await client.post_get(999_999_999)
+                post = await client.posts.get(999_999_999)
                 print(post.file_url)
             except NotFoundError:
                 print("Post was not found.")
@@ -303,7 +303,7 @@ async def main() -> None:
         async with Konachan(
             base_url="https://konachan.net", httpx_client=custom_http
         ) as sfw:
-            posts = await sfw.post_list(tags=["forest"], limit=3)
+            posts = await sfw.posts.list(tags=["forest"], limit=3)
             print(f"Mirror returned {len(posts)} posts")
     finally:
         await custom_http.aclose()
@@ -329,7 +329,7 @@ from boorux import Konachan, Rating
 async def download_post(
     client: Konachan, post_id: int, output_dir: Path
 ) -> Path | None:
-    post = await client.post_get(post_id)
+    post = await client.posts.get(post_id)
     if post.file_url is None:
         return None
 
@@ -348,7 +348,7 @@ async def download_post(
 
 async def main() -> None:
     async with Konachan(base_url="https://konachan.net") as client:
-        posts = await client.post_list(tags=["forest"], rating=Rating.GENERAL, limit=2)
+        posts = await client.posts.list(tags=["forest"], rating=Rating.GENERAL, limit=2)
         for post in posts:
             saved = await download_post(client, post.id, Path("downloads"))
             print(f"Saved: {saved}")

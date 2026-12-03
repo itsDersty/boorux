@@ -129,7 +129,7 @@ class GelbooruCommentsResource(_BaseResource):
             },
         )
 
-    # NOTE: gelbooru engine doesn't support comment_get!
+    # NOTE: gelbooru engine doesn't support comments.get!
 
 
 class GelbooruTagsResource(_BaseResource):
@@ -214,17 +214,17 @@ class GelbooruEngine(BaseBooruEngine[GelbooruAuth]):
     @cached_property
     def posts(self) -> GelbooruPostsResource:
         """TODO: Add docstrings."""
-        return GelbooruPostsResource(self.requester)
+        return GelbooruPostsResource(self._requester)
 
     @cached_property
     def comments(self) -> GelbooruCommentsResource:
         """TODO: Add docstrings."""
-        return GelbooruCommentsResource(self.requester)
+        return GelbooruCommentsResource(self._requester)
 
     @cached_property
     def tags(self) -> GelbooruTagsResource:
         """TODO: Add docstrings."""
-        return GelbooruTagsResource(self.requester)
+        return GelbooruTagsResource(self._requester)
 
     @classmethod
     def _resolve_auth(

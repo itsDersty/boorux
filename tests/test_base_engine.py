@@ -63,7 +63,7 @@ async def test_base_engine_http_errors(
             base_url="https://example.com",
         )
         with pytest.raises(expected_exc):
-            await engine.requester.get("/posts.json")
+            await engine._requester.get("/posts.json")
 
 
 def test_get_adapter_with_model():
@@ -125,7 +125,7 @@ async def test_engine_get():
             base_url="https://example.com",
         )
 
-        resp = await engine.requester.get("/posts.json", params={"zero": 0})
+        resp = await engine._requester.get("/posts.json", params={"zero": 0})
         assert resp.text == "okay"
 
 
@@ -141,7 +141,7 @@ async def test_engine_get_json():
             base_url="https://example.com",
         )
 
-        resp = await engine.requester.get_json("/posts.json", model=SampleModel)
+        resp = await engine._requester.get_json("/posts.json", model=SampleModel)
         assert resp.id == 9
         assert resp.name == "cirno"
 
@@ -156,7 +156,7 @@ async def test_engine_get_json_without_model():
             base_url="https://example.com",
         )
 
-        resp = await engine.requester.get_json("/posts.json")
+        resp = await engine._requester.get_json("/posts.json")
         assert resp["id"] == 9
         assert resp["name"] == "cirno"
 
@@ -171,20 +171,20 @@ async def test_engine_get_json_none():
             base_url="https://example.com",
         )
 
-        assert await engine.requester.get_json("/posts.json") is None
+        assert await engine._requester.get_json("/posts.json") is None
         assert (
-            await engine.requester.get_json("/posts.json", model=Sequence[SampleModel])
+            await engine._requester.get_json("/posts.json", model=Sequence[SampleModel])
             == []
         )
         with pytest.raises(NotFoundError):
-            await engine.requester.get_json("/posts.json", model=SampleModel)
+            await engine._requester.get_json("/posts.json", model=SampleModel)
 
 
 async def test_engine_aclose_owned_and_external_client() -> None:
     engine = BaseBooruEngine(base_url="https://example.com")
-    assert not engine.requester.httpx_client.is_closed
+    assert not engine._requester.httpx_client.is_closed
     await engine.aclose()
-    assert engine.requester.httpx_client.is_closed
+    assert engine._requester.httpx_client.is_closed
 
     # NOTE: this code is reachable, ty is lying
     async with make_mock_client(lambda _: httpx.Response(200)) as http_client:
@@ -225,7 +225,7 @@ async def test_engine_get_xml_without_model() -> None:
         engine = BaseBooruEngine(
             httpx_client=http_client, base_url="https://example.com"
         )
-        root = await engine.requester.get_xml("/tags.xml")
+        root = await engine._requester.get_xml("/tags.xml")
         assert root is not None
         assert root.tag == "root"
         assert root.attrib == {"id": "1"}
@@ -245,10 +245,12 @@ async def test_engine_get_xml_with_models() -> None:
             httpx_client=http_client, base_url="https://example.com"
         )
 
-        single = await engine.requester.get_xml("/item.xml", model=SampleModel)
+        single = await engine._requester.get_xml("/item.xml", model=SampleModel)
         assert single == SampleModel(id=9, name="cirno")
 
-        many = await engine.requester.get_xml("/items.xml", model=Sequence[SampleModel])
+        many = await engine._requester.get_xml(
+            "/items.xml", model=Sequence[SampleModel]
+        )
         assert many == [SampleModel(id=1, name="a"), SampleModel(id=2, name="b")]
 
 
@@ -261,10 +263,10 @@ async def test_engine_get_xml_empty() -> None:
             httpx_client=http_client, base_url="https://example.com"
         )
 
-        assert await engine.requester.get_xml("/tags.xml") is None
+        assert await engine._requester.get_xml("/tags.xml") is None
         assert (
-            await engine.requester.get_xml("/tags.xml", model=Sequence[SampleModel])
+            await engine._requester.get_xml("/tags.xml", model=Sequence[SampleModel])
             == []
         )
         with pytest.raises(NotFoundError):
-            await engine.requester.get_xml("/tags.xml", model=SampleModel)
+            await engine._requester.get_xml("/tags.xml", model=SampleModel)
