@@ -27,14 +27,14 @@ async def test_post_list(danbooru_posts_payload: list[dict[str, Any]]) -> None:
             httpx_client=http_client, base_url="https://example.com"
         )
 
-        posts = await engine.post_list(
+        posts = await engine.posts.list(
             tags=["scenery"], after_id=1000, rating=Rating.SENSITIVE, limit=5
         )
         assert len(posts) == 5
         assert posts[0].rating == Rating.SENSITIVE
         assert posts[0].md5 == "3c4716abf8651b2c8d72c7b86809f772"
 
-        await engine.post_list(before_id=1000)
+        await engine.posts.list(before_id=1000)
 
 
 async def test_post_get(danbooru_post_payload: dict[str, Any]) -> None:
@@ -48,7 +48,7 @@ async def test_post_get(danbooru_post_payload: dict[str, Any]) -> None:
             httpx_client=http_client, base_url="https://example.com"
         )
 
-        post = await engine.post_get(12370421)
+        post = await engine.posts.get(12370421)
         assert post.id == 12370421
         assert post.md5 == "9fb11051c59601310604c721e25bdaf5"
         assert post.rating == Rating.GENERAL
@@ -70,7 +70,7 @@ async def test_comment_list(danbooru_comments_payload: list[dict[str, Any]]) -> 
             httpx_client=http_client, base_url="https://example.com"
         )
 
-        comments = await engine.comment_list(post_id=999999, limit=5)
+        comments = await engine.comments.list(post_id=999999, limit=5)
         assert len(comments) == 5
         assert comments[0].id == 2547813
         assert not comments[0].is_deleted
@@ -87,7 +87,7 @@ async def test_comment_get(danbooru_comment_payload: dict[str, Any]) -> None:
             httpx_client=http_client, base_url="https://example.com"
         )
 
-        comment = await engine.comment_get(2460924)
+        comment = await engine.comments.get(2460924)
         assert comment.id == 2460924
         assert comment.post_id == 999999
         assert comment.body == "pst 999999, 99 pj, 499 votes lamao"
@@ -110,7 +110,7 @@ async def test_tag_list(danbooru_tags_payload: list[dict[str, Any]]) -> None:
             httpx_client=http_client, base_url="https://example.com"
         )
 
-        tags = await engine.tag_list(name_matches="*_reimu", limit=5, order="count")
+        tags = await engine.tags.list(name_matches="*_reimu", limit=5, order="count")
         assert len(tags) == 5
         assert tags[0].name == "hakurei_reimu"
         assert tags[0].words == ["hakurei", "reimu"]
@@ -128,7 +128,7 @@ async def test_tag_get(danbooru_tag_payload: dict[str, Any]) -> None:
             httpx_client=http_client, base_url="https://example.com"
         )
 
-        tag = await engine.tag_get(12239)
+        tag = await engine.tags.get(12239)
         assert tag.id == 12239
         assert tag.name == "hakurei_reimu"
         assert tag.words == ["hakurei", "reimu"]
@@ -153,7 +153,7 @@ async def test_pool_list(danbooru_pools_payload: list[dict[str, Any]]) -> None:
             httpx_client=http_client, base_url="https://example.com"
         )
 
-        pools = await engine.pool_list(name_contains="yuyuko", limit=1, page=2)
+        pools = await engine.pools.list(name_contains="yuyuko", limit=1, page=2)
         assert len(pools) == 1
         assert pools[0].id == 4587
         assert pools[0].name == "Touhou_-_Cannibal_Yuyuko"
@@ -171,7 +171,7 @@ async def test_pool_get(danbooru_pool_payload: dict[str, Any]) -> None:
             httpx_client=http_client, base_url="https://example.com"
         )
 
-        pool = await engine.pool_get(29879)
+        pool = await engine.pools.get(29879)
         assert pool.id == 29879
         assert pool.is_active
         assert pool.post_count == len(pool.post_ids)

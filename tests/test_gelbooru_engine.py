@@ -53,7 +53,7 @@ async def test_post_list(gelbooru_posts_payload: list[dict[str, Any]]) -> None:
             httpx_client=http_client, base_url="https://example.com"
         )
 
-        posts = await engine.post_list(tags=["vocaloid"], order="score", limit=3)
+        posts = await engine.posts.list(tags=["vocaloid"], order="score", limit=3)
         assert len(posts) == 3
         assert "hatsune_miku" in posts[0].tags
         assert posts[0].md5 == "38881dbb95e48a6a4dc7b982b7bb3c64"
@@ -77,7 +77,7 @@ async def test_post_get(gelbooru_post_payload: list[dict[str, Any]]) -> None:
             httpx_client=http_client, base_url="https://example.com"
         )
 
-        post = await engine.post_get(1175109)
+        post = await engine.posts.get(1175109)
         assert post.id == 1175109
         assert "bad_apple!!" in post.tags
         assert post.md5 == "386d1ddcb8df002fae314295c350488d"
@@ -103,7 +103,7 @@ async def test_post_get_not_found() -> None:
         )
 
         with pytest.raises(NotFoundError):
-            await engine.post_get(1175109)
+            await engine.posts.get(1175109)
 
 
 async def test_comment_list(gelbooru_comments_payload: bytes) -> None:
@@ -123,7 +123,7 @@ async def test_comment_list(gelbooru_comments_payload: bytes) -> None:
             httpx_client=http_client, base_url="https://example.com"
         )
 
-        comments = await engine.comment_list(post_id=1175109)
+        comments = await engine.comments.list(post_id=1175109)
         assert comments[0].id == 49137
         assert comments[0].post_id == 1175109
         assert (
@@ -149,7 +149,7 @@ async def test_tag_list(gelbooru_tags_payload: bytes) -> None:
             httpx_client=http_client, base_url="https://example.com"
         )
 
-        tags = await engine.tag_list(name_matches="reimu")
+        tags = await engine.tags.list(name_matches="reimu")
         assert tags[0].id == 43235
         assert tags[-1].name == "hakurei_reimu"
         assert tags[-1].category == TagCategory.CHARACTER
@@ -172,7 +172,7 @@ async def test_tag_get(gelbooru_tag_payload: bytes) -> None:
             httpx_client=http_client, base_url="https://example.com"
         )
 
-        tag = await engine.tag_get(496)
+        tag = await engine.tags.get(496)
         assert tag.id == 496
         assert tag.name == "hakurei_reimu"
         assert tag.category == TagCategory.CHARACTER
@@ -196,4 +196,4 @@ async def test_tag_get_not_found() -> None:
         )
 
         with pytest.raises(NotFoundError):
-            await engine.tag_get(496)
+            await engine.tags.get(496)

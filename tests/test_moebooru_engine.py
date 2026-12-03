@@ -24,7 +24,7 @@ async def test_post_list(moebooru_posts_payload: list[dict[str, Any]]) -> None:
             httpx_client=http_client, base_url="https://example.com"
         )
 
-        posts = await engine.post_list(
+        posts = await engine.posts.list(
             tags=["forest"], rating=Rating.GENERAL, order="score", limit=2
         )
         assert len(posts) == 2
@@ -44,7 +44,7 @@ async def test_post_get(moebooru_post_payload: list[dict[str, Any]]) -> None:
             httpx_client=http_client, base_url="https://example.com"
         )
 
-        post = await engine.post_get(264576)
+        post = await engine.posts.get(264576)
         assert post.id == 264576
         assert post.md5 == "380fb7311d25e7c243e2e89811d17e31"
         assert post.rating == Rating.GENERAL
@@ -63,7 +63,7 @@ async def test_post_get_not_found() -> None:
         )
 
         with pytest.raises(NotFoundError):
-            await engine.post_get(1000)
+            await engine.posts.get(1000)
 
 
 async def test_comment_list(moebooru_comments_payload: list[dict[str, Any]]) -> None:
@@ -80,7 +80,7 @@ async def test_comment_list(moebooru_comments_payload: list[dict[str, Any]]) -> 
             httpx_client=http_client, base_url="https://example.com"
         )
 
-        comments = await engine.comment_list(post_id=1)
+        comments = await engine.comments.list(post_id=1)
         assert comments[0].id == 173559
         assert comments[0].post_id == 1
 
@@ -97,7 +97,7 @@ async def test_comment_get(moebooru_comment_payload: dict[str, Any]) -> None:
             httpx_client=http_client, base_url="https://example.com"
         )
 
-        comment = await engine.comment_get(1001)
+        comment = await engine.comments.get(1001)
         assert comment.id == 1001
         assert comment.post_id == 45005
         assert comment.body == "xD"
@@ -119,7 +119,7 @@ async def test_tag_list(moebooru_tags_payload: list[dict[str, Any]]) -> None:
             httpx_client=http_client, base_url="https://example.com"
         )
 
-        tags = await engine.tag_list(name_matches="reimu", order="count")
+        tags = await engine.tags.list(name_matches="reimu", order="count")
         assert tags[0].name == "hakurei_reimu"
         assert tags[0].category == TagCategory.CHARACTER
         assert tags[0].post_count >= tags[1].post_count >= tags[2].post_count
@@ -137,7 +137,7 @@ async def test_tag_get(moebooru_tag_payload: dict[str, Any]) -> None:
             httpx_client=http_client, base_url="https://example.com"
         )
 
-        tag = await engine.tag_get(30)
+        tag = await engine.tags.get(30)
         assert tag.id == 30
         assert tag.name == "hakurei_reimu"
         assert tag.category == TagCategory.CHARACTER
@@ -156,7 +156,7 @@ async def test_tag_get_not_found() -> None:
         )
 
         with pytest.raises(NotFoundError):
-            await engine.tag_get(30)
+            await engine.tags.get(30)
 
 
 async def test_pool_list(moebooru_pools_payload: list[dict[str, Any]]) -> None:
@@ -171,7 +171,7 @@ async def test_pool_list(moebooru_pools_payload: list[dict[str, Any]]) -> None:
             httpx_client=http_client, base_url="https://example.com"
         )
 
-        pools = await engine.pool_list(name_contains="ipod")
+        pools = await engine.pools.list(name_contains="ipod")
         assert pools[0].id == 88
         assert pools[0].name == "iPod_ad"
         assert pools[0].post_count == 212
@@ -189,7 +189,7 @@ async def test_pool_get(moebooru_pool_payload: dict[str, Any]) -> None:
             httpx_client=http_client, base_url="https://example.com"
         )
 
-        pool = await engine.pool_get(17, page=2)
+        pool = await engine.pools.get(17, page=2)
         assert pool.id == 17
         assert pool.name == "Touhou_(Hyakkiyokou)"
         assert pool.post_count == 14
