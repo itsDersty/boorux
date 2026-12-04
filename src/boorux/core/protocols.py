@@ -6,10 +6,10 @@ from boorux.core.queries.base import CommentQuery, PoolQuery, PostQuery, TagQuer
 
 
 @runtime_checkable
-class SupportsPosts(Protocol):
-    """Protocol for booru clients supporting post operations."""
+class PostsResource(Protocol):
+    """Protocol for posts resources."""
 
-    async def post_list(self, **query: Unpack[PostQuery]) -> Sequence[Post]:
+    async def list(self, **query: Unpack[PostQuery]) -> Sequence[Post]:
         """Fetch a sequence of posts matching the query.
 
         Args:
@@ -23,7 +23,7 @@ class SupportsPosts(Protocol):
         """
         ...
 
-    async def post_get(self, post_id: int) -> Post:
+    async def get(self, post_id: int) -> Post:
         """Fetch a single post by its ID.
 
         Args:
@@ -40,10 +40,10 @@ class SupportsPosts(Protocol):
 
 
 @runtime_checkable
-class SupportsComments(Protocol):
-    """Protocol for booru clients supporting comment operations."""
+class CommentsResource(Protocol):
+    """Protocol for comments resources."""
 
-    async def comment_list(self, **query: Unpack[CommentQuery]) -> Sequence[Comment]:
+    async def list(self, **query: Unpack[CommentQuery]) -> Sequence[Comment]:
         """Fetch a sequence of comments matching the query.
 
         Args:
@@ -61,10 +61,10 @@ class SupportsComments(Protocol):
 
 
 @runtime_checkable
-class SupportsTags(Protocol):
-    """Protocol for booru clients supporting tag operations."""
+class TagsResource(Protocol):
+    """Protocol for tags resources."""
 
-    async def tag_list(self, **query: Unpack[TagQuery]) -> Sequence[Tag]:
+    async def list(self, **query: Unpack[TagQuery]) -> Sequence[Tag]:
         """Fetch a sequence of tags matching the query.
 
         Args:
@@ -78,7 +78,7 @@ class SupportsTags(Protocol):
         """
         ...
 
-    async def tag_get(self, tag_id: int) -> Tag:
+    async def get(self, tag_id: int) -> Tag:
         """Fetch a single tag by its ID.
 
         Args:
@@ -94,11 +94,10 @@ class SupportsTags(Protocol):
         ...
 
 
-@runtime_checkable
-class SupportsPools(Protocol):
-    """Protocol for booru clients supporting pool operations."""
+class PoolsResource(Protocol):
+    """Protocol for pools resources."""
 
-    async def pool_list(self, **query: Unpack[PoolQuery]) -> Sequence[Pool]:
+    async def list(self, **query: Unpack[PoolQuery]) -> Sequence[Pool]:
         """Fetch a sequence of pools matching the query.
 
         Args:
@@ -112,7 +111,7 @@ class SupportsPools(Protocol):
         """
         ...
 
-    async def pool_get(self, pool_id: int) -> Pool:
+    async def get(self, pool_id: int) -> Pool:
         """Fetch a single pool by its ID.
 
         Args:
@@ -126,3 +125,35 @@ class SupportsPools(Protocol):
             APIError: If the server returns an error.
         """
         ...
+
+
+@runtime_checkable
+class SupportsPosts(Protocol):
+    """Protocol for booru clients supporting post operations."""
+
+    @property
+    def posts(self) -> PostsResource: ...  # ruff: ignore[undocumented-public-method]
+
+
+@runtime_checkable
+class SupportsComments(Protocol):
+    """Protocol for booru clients supporting comment operations."""
+
+    @property
+    def comments(self) -> CommentsResource: ...  # ruff: ignore[undocumented-public-method]
+
+
+@runtime_checkable
+class SupportsTags(Protocol):
+    """Protocol for booru clients supporting tag operations."""
+
+    @property
+    def tags(self) -> TagsResource: ...  # ruff: ignore[undocumented-public-method]
+
+
+@runtime_checkable
+class SupportsPools(Protocol):
+    """Protocol for booru clients supporting pool operations."""
+
+    @property
+    def pools(self) -> PoolsResource: ...  # ruff: ignore[undocumented-public-method]
