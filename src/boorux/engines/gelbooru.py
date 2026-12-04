@@ -26,7 +26,7 @@ from boorux.engines.base import (
 
 
 class GelbooruPostsResource(_BasePostsResource):
-    """TODO: Add docstring."""
+    """Resource for searching and retrieving posts."""
 
     rating_names: ClassVar = {
         Rating.GENERAL: "general",
@@ -104,7 +104,7 @@ class GelbooruPostsResource(_BasePostsResource):
 
 
 class GelbooruCommentsResource(_BaseResource):
-    """TODO: Add docstring."""
+    """Resource for retrieving post comments."""
 
     async def list(self, **query: Unpack[CommentQuery]) -> Sequence[GelbooruComment]:
         """Fetch a list of comments for a post.
@@ -133,7 +133,7 @@ class GelbooruCommentsResource(_BaseResource):
 
 
 class GelbooruTagsResource(_BaseResource):
-    """TODO: Add docstring."""
+    """Resource for searching and retrieving tags."""
 
     @staticmethod
     def _process_wildcard(text: str | None) -> str | None:

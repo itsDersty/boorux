@@ -34,7 +34,7 @@ from boorux.engines.base import (
 
 
 class MoebooruPostsResource(_BasePostsResource):
-    """TODO: Add docstring."""
+    """Resource for searching and retrieving posts."""
 
     rating_names: ClassVar = {
         Rating.GENERAL: "safe",
@@ -91,7 +91,7 @@ class MoebooruPostsResource(_BasePostsResource):
 
 
 class MoebooruCommentsResource(_BaseResource):
-    """TODO: Add docstring."""
+    """Resource for retrieving post comments."""
 
     async def list(self, **query: Unpack[CommentQuery]) -> Sequence[MoebooruComment]:
         """Fetch a list of comments matching the query filters.
@@ -130,7 +130,7 @@ class MoebooruCommentsResource(_BaseResource):
 
 
 class MoebooruTagsResource(_BaseResource):
-    """TODO: Add docstring."""
+    """Resource for searching and retrieving tags."""
 
     async def list(self, **query: Unpack[MoebooruTagQuery]) -> Sequence[MoebooruTag]:
         """Fetch a list of tags matching search criteria.
@@ -179,7 +179,7 @@ class MoebooruTagsResource(_BaseResource):
 
 
 class MoebooruPoolsResource(_BaseResource):
-    """TODO: Add docstring."""
+    """Resource for browsing and retrieving post pools."""
 
     async def list(self, **query: Unpack[PoolQuery]) -> Sequence[MoebooruPool]:
         """Fetch a list of post pools matching search criteria.

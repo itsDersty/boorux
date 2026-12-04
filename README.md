@@ -105,7 +105,7 @@ async def inspect_board(client: SupportsPosts, tag: str) -> None:
         print(f"Found #{post.id} ({post.width}x{post.height}): {post.file_url}")
 
     if isinstance(client, SupportsPools):
-        pools = await client.pools.list(limit=1)
+        pools = await client.pools.list()
         print("Supports pools! Latest:", pools[0].name if pools else "none")
     else:
         print("This board does not support pools.")

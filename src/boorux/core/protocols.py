@@ -1,15 +1,30 @@
 from collections.abc import Sequence
-from typing import Protocol, Unpack, runtime_checkable
+from typing import ClassVar, Protocol, Unpack, runtime_checkable
 
+from boorux.core.enums import Rating
 from boorux.core.models.base import Comment, Pool, Post, Tag
 from boorux.core.queries.base import CommentQuery, PoolQuery, PostQuery, TagQuery
+
+
+class _ClosedPostQuery(PostQuery, closed=True): ...
+
+
+class _ClosedCommentQuery(CommentQuery, closed=True): ...
+
+
+class _ClosedTagQuery(TagQuery, closed=True): ...
+
+
+class _ClosedPoolQuery(PoolQuery, closed=True): ...
 
 
 @runtime_checkable
 class PostsResource(Protocol):
     """Protocol for posts resources."""
 
-    async def list(self, **query: Unpack[PostQuery]) -> Sequence[Post]:
+    rating_names: ClassVar[dict[Rating, str]]
+
+    async def list(self, **query: Unpack[_ClosedPostQuery]) -> Sequence[Post]:
         """Fetch a sequence of posts matching the query.
 
         Args:
@@ -43,7 +58,7 @@ class PostsResource(Protocol):
 class CommentsResource(Protocol):
     """Protocol for comments resources."""
 
-    async def list(self, **query: Unpack[CommentQuery]) -> Sequence[Comment]:
+    async def list(self, **query: Unpack[_ClosedCommentQuery]) -> Sequence[Comment]:
         """Fetch a sequence of comments matching the query.
 
         Args:
@@ -64,7 +79,7 @@ class CommentsResource(Protocol):
 class TagsResource(Protocol):
     """Protocol for tags resources."""
 
-    async def list(self, **query: Unpack[TagQuery]) -> Sequence[Tag]:
+    async def list(self, **query: Unpack[_ClosedTagQuery]) -> Sequence[Tag]:
         """Fetch a sequence of tags matching the query.
 
         Args:
@@ -97,7 +112,7 @@ class TagsResource(Protocol):
 class PoolsResource(Protocol):
     """Protocol for pools resources."""
 
-    async def list(self, **query: Unpack[PoolQuery]) -> Sequence[Pool]:
+    async def list(self, **query: Unpack[_ClosedPoolQuery]) -> Sequence[Pool]:
         """Fetch a sequence of pools matching the query.
 
         Args:
@@ -132,7 +147,8 @@ class SupportsPosts(Protocol):
     """Protocol for booru clients supporting post operations."""
 
     @property
-    def posts(self) -> PostsResource: ...  # ruff: ignore[undocumented-public-method]
+    def posts(self) -> PostsResource:
+        """Resource for searching and retrieving posts."""
 
 
 @runtime_checkable
@@ -140,7 +156,8 @@ class SupportsComments(Protocol):
     """Protocol for booru clients supporting comment operations."""
 
     @property
-    def comments(self) -> CommentsResource: ...  # ruff: ignore[undocumented-public-method]
+    def comments(self) -> CommentsResource:
+        """Resource for retrieving post comments."""
 
 
 @runtime_checkable
@@ -148,7 +165,8 @@ class SupportsTags(Protocol):
     """Protocol for booru clients supporting tag operations."""
 
     @property
-    def tags(self) -> TagsResource: ...  # ruff: ignore[undocumented-public-method]
+    def tags(self) -> TagsResource:
+        """Resource for searching and retrieving tags."""
 
 
 @runtime_checkable
@@ -156,4 +174,5 @@ class SupportsPools(Protocol):
     """Protocol for booru clients supporting pool operations."""
 
     @property
-    def pools(self) -> PoolsResource: ...  # ruff: ignore[undocumented-public-method]
+    def pools(self) -> PoolsResource:
+        """Resource for browsing and retrieving post pools."""

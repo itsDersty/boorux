@@ -23,7 +23,7 @@ from boorux.engines.base import BaseBooruEngine, _BasePostsResource, _BaseResour
 
 
 class DanbooruPostsResource(_BasePostsResource):
-    """TODO: Add docstrings."""
+    """Resource for searching and retrieving posts."""
 
     rating_names: ClassVar = {
         Rating.GENERAL: "general",
@@ -87,7 +87,7 @@ class DanbooruPostsResource(_BasePostsResource):
 
 
 class DanbooruCommentsResource(_BaseResource):
-    """TODO: Add docstring."""
+    """Resource for retrieving post comments."""
 
     async def list(
         self, **query: Unpack[DanbooruCommentQuery]
@@ -145,7 +145,7 @@ class DanbooruCommentsResource(_BaseResource):
 
 
 class DanbooruTagsResource(_BaseResource):
-    """TODO: Add docstring."""
+    """Resource for searching and retrieving tags."""
 
     async def list(self, **query: Unpack[DanbooruTagQuery]) -> Sequence[DanbooruTag]:
         """Fetch a list of tags matching search criteria.
@@ -200,7 +200,7 @@ class DanbooruTagsResource(_BaseResource):
 
 
 class DanbooruPoolsResource(_BaseResource):
-    """TODO: Add docstring."""
+    """Resource for browsing and retrieving post pools."""
 
     async def list(self, **query: Unpack[DanbooruPoolQuery]) -> Sequence[DanbooruPool]:
         """Fetch a list of post pools matching search criteria.

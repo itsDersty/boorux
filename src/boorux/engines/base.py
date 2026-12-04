@@ -227,8 +227,6 @@ class _Requester:
 
 
 class _BaseResource:  # ruff: ignore[class-as-data-structure]
-    """TODO: Add docstring."""
-
     def __init__(self, requester: _Requester) -> None:
         self._req = requester
 

@@ -234,7 +234,7 @@ async def summarize_tag(client: SupportsPosts, tag: str) -> None:
         print(f"  Comments found: {len(comments)}")
 
     if isinstance(client, SupportsPools):
-        pools = await client.pools.list(limit=1)
+        pools = await client.pools.list()
         print(f"  Pools supported (sample: {pools[0].name if pools else 'none'})")
     else:
         print("  Pools are not supported by this board.")
